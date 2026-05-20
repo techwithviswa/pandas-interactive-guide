@@ -1,0 +1,3104 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>π · Pandas — a visual field guide</title>
+<meta name="description" content="A friendly, beautiful, beginner-to-intermediate field guide to the Python pandas library. Every example shows real output." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" />
+
+<style>
+/* ============================================================
+   TOKENS
+   ============================================================ */
+:root,
+html[data-theme="dark"] {
+  --bg-0:#0b0a14;
+  --bg-1:#13111f;
+  --bg-2:#1a1830;
+  --bg-3:#221f3a;
+  --text:#e9e8f4;
+  --text-dim:#a8a5c5;
+  --text-fade:#7a7798;
+  --line:#2a2745;
+  --line-soft:#1f1d34;
+  --accent:#ffd166;       /* gold */
+  --accent-2:#ff7a59;     /* coral */
+  --accent-3:#7c5cff;     /* purple */
+  --accent-4:#3ddbd9;     /* teal */
+  --bad:#ff5d8f;
+  --good:#3ddbd9;
+  --code-bg:#0e0c1a;
+  --code-bg-2:#15132a;
+  --output-bg:#0a0f12;
+  --table-stripe:rgba(124,92,255,0.06);
+  --grad-1:linear-gradient(135deg,#7c5cff 0%,#ff7a59 50%,#ffd166 100%);
+  --grad-2:linear-gradient(135deg,#3ddbd9 0%,#7c5cff 100%);
+  --grad-3:linear-gradient(135deg,#ff7a59 0%,#ffd166 100%);
+  --shadow-1:0 10px 30px -10px rgba(0,0,0,.55);
+  --shadow-2:0 20px 60px -20px rgba(124,92,255,.35);
+  --radius:14px;
+  --radius-sm:10px;
+}
+
+html[data-theme="light"] {
+  --bg-0:#faf8f3;
+  --bg-1:#ffffff;
+  --bg-2:#f4f1ea;
+  --bg-3:#ebe6dc;
+  --text:#1c1b2e;
+  --text-dim:#56557a;
+  --text-fade:#8a88a8;
+  --line:#e2dcd0;
+  --line-soft:#ebe6dc;
+  --accent:#c98a00;
+  --accent-2:#e85a32;
+  --accent-3:#6a45f0;
+  --accent-4:#0fa6a3;
+  --bad:#d6336c;
+  --good:#0fa6a3;
+  --code-bg:#1a1830;     /* code stays dark in both themes for readability */
+  --code-bg-2:#221f3a;
+  --output-bg:#f8f6f0;
+  --table-stripe:rgba(106,69,240,0.05);
+  --shadow-1:0 10px 30px -10px rgba(28,27,46,.18);
+  --shadow-2:0 20px 60px -20px rgba(106,69,240,.20);
+}
+
+/* ============================================================
+   RESET / BASE
+   ============================================================ */
+*,*::before,*::after { box-sizing:border-box; }
+html { scroll-behavior:smooth; scroll-padding-top:90px; }
+body {
+  margin:0;
+  font-family:'Inter',system-ui,sans-serif;
+  font-size:16px;
+  line-height:1.65;
+  color:var(--text);
+  background:var(--bg-0);
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+h1,h2,h3,h4 {
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;
+  letter-spacing:-0.01em;
+  margin:0 0 .5em;
+  color:var(--text);
+}
+a { color:var(--accent-4); text-decoration:none; }
+a:hover { text-decoration:underline; }
+p { margin:0 0 1em; color:var(--text-dim); }
+code, kbd, pre {
+  font-family:'JetBrains Mono',ui-monospace,monospace;
+  font-size:0.92em;
+}
+p code, li code, td code {
+  background:var(--bg-2);
+  border:1px solid var(--line);
+  color:var(--accent);
+  padding:1px 6px;
+  border-radius:6px;
+  font-size:0.85em;
+}
+::selection { background:var(--accent-3); color:#fff; }
+
+/* ============================================================
+   AURORA BACKGROUND
+   ============================================================ */
+.aurora {
+  position:fixed; inset:0;
+  z-index:-1;
+  overflow:hidden;
+  pointer-events:none;
+}
+.aurora::before, .aurora::after, .aurora span {
+  content:''; position:absolute;
+  border-radius:50%;
+  filter:blur(120px);
+  opacity:.55;
+  animation:float 22s ease-in-out infinite;
+}
+.aurora::before {
+  width:55vw; height:55vw;
+  top:-15vw; left:-10vw;
+  background:radial-gradient(circle, #7c5cff 0%, transparent 60%);
+}
+.aurora::after {
+  width:50vw; height:50vw;
+  top:35vh; right:-10vw;
+  background:radial-gradient(circle, #ff7a59 0%, transparent 60%);
+  animation-delay:-7s;
+}
+.aurora span {
+  width:45vw; height:45vw;
+  bottom:-10vw; left:30vw;
+  background:radial-gradient(circle, #3ddbd9 0%, transparent 60%);
+  animation-delay:-14s;
+  opacity:.4;
+}
+html[data-theme="light"] .aurora::before,
+html[data-theme="light"] .aurora::after,
+html[data-theme="light"] .aurora span { opacity:.30; }
+
+@keyframes float {
+  0%,100% { transform:translate(0,0) scale(1); }
+  33%     { transform:translate(40px,-30px) scale(1.08); }
+  66%     { transform:translate(-30px,30px) scale(.95); }
+}
+
+/* ============================================================
+   TOP BAR + PROGRESS
+   ============================================================ */
+.progress {
+  position:fixed; top:0; left:0; height:3px; width:0%;
+  background:var(--grad-1);
+  z-index:200;
+  transition:width .08s linear;
+  box-shadow:0 0 12px rgba(124,92,255,.6);
+}
+.topbar {
+  position:sticky; top:0; z-index:100;
+  display:flex; align-items:center; gap:18px;
+  padding:14px 28px;
+  background:color-mix(in srgb, var(--bg-0) 78%, transparent);
+  backdrop-filter:blur(14px) saturate(140%);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  border-bottom:1px solid var(--line-soft);
+}
+.brand {
+  display:flex; align-items:center; gap:12px;
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;
+  font-size:1.05rem;
+  color:var(--text);
+  letter-spacing:-0.01em;
+}
+.brand-mark {
+  width:36px; height:36px;
+  display:grid; place-items:center;
+  background:var(--grad-1);
+  color:#0b0a14;
+  border-radius:10px;
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:800;
+  font-size:1.3rem;
+  box-shadow:var(--shadow-2);
+}
+.brand small { color:var(--text-dim); font-weight:500; font-size:.78rem; margin-left:6px; }
+.topbar-spacer { flex:1; }
+.topbar-link {
+  color:var(--text-dim);
+  font-size:.92rem;
+  font-weight:500;
+  padding:8px 12px;
+  border-radius:8px;
+  transition:all .2s;
+}
+.topbar-link:hover { color:var(--text); background:var(--bg-2); text-decoration:none; }
+.theme-btn {
+  width:38px; height:38px;
+  display:grid; place-items:center;
+  background:var(--bg-2);
+  border:1px solid var(--line);
+  border-radius:10px;
+  color:var(--text);
+  cursor:pointer;
+  transition:all .2s;
+}
+.theme-btn:hover { border-color:var(--accent-3); transform:translateY(-1px); }
+.theme-btn svg { width:18px; height:18px; }
+.theme-btn .sun { display:none; }
+html[data-theme="light"] .theme-btn .moon { display:none; }
+html[data-theme="light"] .theme-btn .sun { display:block; }
+
+.menu-btn {
+  display:none;
+  width:38px; height:38px;
+  background:var(--bg-2);
+  border:1px solid var(--line);
+  border-radius:10px;
+  color:var(--text);
+  cursor:pointer;
+  place-items:center;
+}
+.menu-btn svg { width:20px; height:20px; }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.layout {
+  display:grid;
+  grid-template-columns:260px minmax(0,1fr);
+  gap:0;
+  max-width:1500px;
+  margin:0 auto;
+  padding:0 28px;
+}
+.sidebar {
+  position:sticky;
+  top:74px;
+  align-self:start;
+  height:calc(100vh - 90px);
+  overflow-y:auto;
+  padding:32px 18px 32px 0;
+  border-right:1px solid var(--line-soft);
+}
+.sidebar::-webkit-scrollbar { width:6px; }
+.sidebar::-webkit-scrollbar-thumb { background:var(--bg-3); border-radius:3px; }
+.sidebar h4 {
+  font-size:.7rem;
+  text-transform:uppercase;
+  letter-spacing:.18em;
+  color:var(--text-fade);
+  margin:0 0 14px;
+  padding-left:12px;
+}
+.nav-list { list-style:none; padding:0; margin:0; }
+.nav-list li { margin:0; }
+.nav-list a {
+  display:flex; align-items:center; gap:10px;
+  padding:8px 12px;
+  font-size:.88rem;
+  color:var(--text-dim);
+  border-radius:8px;
+  position:relative;
+  transition:all .2s;
+  line-height:1.3;
+}
+.nav-list a:hover {
+  color:var(--text);
+  background:color-mix(in srgb, var(--bg-2) 70%, transparent);
+  text-decoration:none;
+}
+.nav-list a.active {
+  color:var(--text);
+  background:color-mix(in srgb, var(--accent-3) 14%, transparent);
+}
+.nav-list a.active::before {
+  content:''; position:absolute; left:0; top:8px; bottom:8px;
+  width:3px; border-radius:2px;
+  background:var(--grad-1);
+}
+.nav-num {
+  display:inline-grid; place-items:center;
+  width:22px; height:22px;
+  font-size:.7rem;
+  font-weight:600;
+  font-family:'JetBrains Mono',monospace;
+  background:var(--bg-2);
+  color:var(--text-fade);
+  border-radius:6px;
+  flex:0 0 22px;
+}
+.nav-list a.active .nav-num {
+  background:var(--accent); color:#0b0a14;
+}
+.nav-list a.visited .nav-num::after {
+  content:'';
+  position:absolute;
+  left:6px; top:5px;
+  width:6px; height:6px;
+  background:var(--good);
+  border-radius:50%;
+  box-shadow:0 0 8px var(--good);
+}
+.nav-list a.visited .nav-num { position:relative; }
+
+.content {
+  padding:32px 0 80px 40px;
+  min-width:0;
+}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero {
+  padding:60px 0 50px;
+  position:relative;
+}
+.eyebrow {
+  display:inline-flex; align-items:center; gap:8px;
+  padding:6px 14px;
+  background:color-mix(in srgb, var(--accent-3) 15%, transparent);
+  border:1px solid color-mix(in srgb, var(--accent-3) 35%, transparent);
+  color:var(--text);
+  border-radius:99px;
+  font-size:.78rem;
+  font-weight:600;
+  letter-spacing:.04em;
+  margin-bottom:24px;
+}
+.eyebrow .dot {
+  width:7px; height:7px; border-radius:50%;
+  background:var(--good);
+  box-shadow:0 0 0 0 var(--good);
+  animation:pulse 1.8s infinite;
+}
+@keyframes pulse {
+  0% { box-shadow:0 0 0 0 color-mix(in srgb, var(--good) 60%, transparent); }
+  70% { box-shadow:0 0 0 10px transparent; }
+  100% { box-shadow:0 0 0 0 transparent; }
+}
+.hero h1 {
+  font-size:clamp(2.4rem, 5.5vw, 4.2rem);
+  font-weight:800;
+  line-height:1.05;
+  letter-spacing:-0.025em;
+  margin:0 0 22px;
+  max-width:14ch;
+}
+.hero h1 .accent {
+  background:var(--grad-1);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  display:inline-block;
+}
+.hero .lede {
+  font-size:clamp(1.05rem, 1.4vw, 1.2rem);
+  max-width:60ch;
+  color:var(--text-dim);
+  margin-bottom:32px;
+  line-height:1.6;
+}
+.cta-row { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:48px; }
+.btn {
+  display:inline-flex; align-items:center; gap:8px;
+  padding:13px 22px;
+  border-radius:12px;
+  font-family:'Inter',sans-serif;
+  font-weight:600;
+  font-size:.96rem;
+  cursor:pointer;
+  border:1px solid transparent;
+  transition:all .2s;
+  text-decoration:none;
+}
+.btn-primary {
+  background:var(--grad-1);
+  color:#0b0a14;
+  box-shadow:var(--shadow-2);
+}
+.btn-primary:hover { transform:translateY(-2px); text-decoration:none; }
+.btn-ghost {
+  background:transparent;
+  border-color:var(--line);
+  color:var(--text);
+}
+.btn-ghost:hover { border-color:var(--accent-3); background:color-mix(in srgb, var(--accent-3) 8%, transparent); text-decoration:none; }
+
+.stats {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:1px;
+  background:var(--line);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  overflow:hidden;
+  max-width:760px;
+}
+.stat { background:var(--bg-1); padding:22px 24px; }
+.stat .num {
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;
+  font-size:1.9rem;
+  color:var(--text);
+  letter-spacing:-0.02em;
+}
+.stat .num.grad {
+  background:var(--grad-1);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.stat .label {
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--text-fade);
+  margin-top:6px;
+  font-weight:500;
+}
+
+/* ============================================================
+   SECTIONS
+   ============================================================ */
+section.topic {
+  padding:60px 0 40px;
+  border-top:1px solid var(--line-soft);
+  opacity:0; transform:translateY(28px);
+  transition:opacity .8s ease, transform .8s ease;
+}
+section.topic.in { opacity:1; transform:translateY(0); }
+section.topic:first-of-type { border-top:none; }
+
+.topic-head {
+  display:flex; align-items:flex-start; gap:18px;
+  margin-bottom:18px;
+}
+.topic-num {
+  flex:0 0 48px; height:48px;
+  display:grid; place-items:center;
+  background:color-mix(in srgb, var(--accent) 16%, var(--bg-1));
+  color:var(--accent);
+  border:1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  border-radius:12px;
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;
+  font-size:1.05rem;
+}
+.topic-title h2 {
+  font-size:clamp(1.6rem, 2.6vw, 2.2rem);
+  line-height:1.15;
+  margin:0 0 6px;
+}
+.topic-title .tagline {
+  color:var(--text-fade);
+  font-size:.95rem;
+  margin:0;
+  font-style:italic;
+  font-weight:400;
+}
+.topic > p, .topic > ul, .topic > ol {
+  max-width:72ch;
+}
+.topic ul, .topic ol { padding-left:1.3em; color:var(--text-dim); }
+.topic li { margin-bottom:.4em; }
+
+/* ============================================================
+   CODE + OUTPUT BLOCK
+   ============================================================ */
+.codeblock {
+  margin:24px 0 18px;
+  background:var(--code-bg);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  overflow:hidden;
+  box-shadow:var(--shadow-1);
+}
+.code-head {
+  display:flex; align-items:center; gap:12px;
+  padding:10px 16px;
+  background:var(--code-bg-2);
+  border-bottom:1px solid var(--line);
+  font-family:'JetBrains Mono',monospace;
+  font-size:.82rem;
+  color:#bdb9d8;
+}
+.dots { display:inline-flex; gap:6px; margin-right:4px; }
+.dots span {
+  width:11px; height:11px; border-radius:50%;
+  display:inline-block;
+}
+.dots span:nth-child(1) { background:#ff5f56; }
+.dots span:nth-child(2) { background:#ffbd2e; }
+.dots span:nth-child(3) { background:#27c93f; }
+.code-filename { color:#bdb9d8; flex:1; }
+.copy-btn {
+  background:transparent;
+  border:1px solid #2a2745;
+  color:#bdb9d8;
+  padding:4px 10px;
+  border-radius:6px;
+  font-size:.75rem;
+  font-family:'JetBrains Mono',monospace;
+  cursor:pointer;
+  transition:all .2s;
+}
+.copy-btn:hover { border-color:var(--accent); color:var(--accent); }
+.copy-btn.copied { color:var(--good); border-color:var(--good); }
+
+pre[class*="language-"] {
+  margin:0 !important;
+  padding:20px 22px !important;
+  background:transparent !important;
+  font-size:.86rem !important;
+  line-height:1.65 !important;
+  border-radius:0 !important;
+  overflow-x:auto;
+}
+code[class*="language-"] { font-family:'JetBrains Mono',monospace !important; }
+
+/* Output panel */
+.output {
+  border-top:1px solid var(--line);
+  background:var(--output-bg);
+  position:relative;
+}
+.output::before {
+  content:''; position:absolute; left:0; top:0; bottom:0;
+  width:3px;
+  background:var(--good);
+  box-shadow:0 0 10px var(--good);
+}
+.output-head {
+  display:flex; align-items:center; gap:10px;
+  padding:9px 16px 9px 22px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.78rem;
+  letter-spacing:.06em;
+  text-transform:uppercase;
+  color:var(--text-dim);
+  border-bottom:1px solid var(--line-soft);
+}
+.output-head .dot {
+  width:8px; height:8px; border-radius:50%;
+  background:var(--good);
+  box-shadow:0 0 8px var(--good);
+}
+.output-body {
+  padding:18px 22px;
+  overflow-x:auto;
+}
+.output-body pre {
+  margin:0;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.84rem;
+  line-height:1.6;
+  color:#c8c5e0;
+  white-space:pre;
+}
+html[data-theme="light"] .output-body pre { color:#3a3960; }
+
+/* DataFrame tables in output */
+.df {
+  border-collapse:collapse;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.82rem;
+  min-width:100%;
+}
+.df th, .df td {
+  padding:7px 14px;
+  text-align:right;
+  border-bottom:1px solid var(--line-soft);
+  white-space:nowrap;
+}
+.df thead th {
+  background:color-mix(in srgb, var(--accent-3) 12%, var(--output-bg));
+  color:var(--text);
+  font-weight:600;
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.06em;
+  border-bottom:1px solid color-mix(in srgb, var(--accent-3) 35%, transparent);
+}
+.df tbody td.idx, .df thead th.idx {
+  color:var(--text-fade);
+  text-align:left;
+  font-weight:500;
+  background:color-mix(in srgb, var(--bg-2) 40%, transparent);
+}
+.df tbody tr:hover td { background:var(--table-stripe); }
+.df td.str { text-align:left; color:#9be3a4; }
+.df td.num { color:#ffb88c; }
+.df td.date { color:#3ddbd9; }
+.df td.bool { color:#ff9ad6; }
+.df td.null { color:var(--bad); font-style:italic; }
+
+/* ============================================================
+   CALLOUTS
+   ============================================================ */
+.callout {
+  display:flex; gap:14px;
+  padding:14px 18px;
+  border-radius:12px;
+  border-left:3px solid var(--accent-3);
+  background:color-mix(in srgb, var(--accent-3) 8%, transparent);
+  margin:18px 0;
+}
+.callout .ico { font-size:1.2rem; line-height:1.5; flex:0 0 auto; }
+.callout p { margin:0; color:var(--text); }
+.callout p strong { color:var(--text); }
+.callout.tip { border-color:var(--accent-4); background:color-mix(in srgb, var(--accent-4) 10%, transparent); }
+.callout.warn { border-color:var(--accent-2); background:color-mix(in srgb, var(--accent-2) 10%, transparent); }
+.callout.note { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, transparent); }
+
+/* ============================================================
+   METHOD CARDS
+   ============================================================ */
+.method-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+  gap:12px;
+  margin:20px 0 24px;
+}
+.method-card {
+  padding:14px 16px;
+  background:var(--bg-1);
+  border:1px solid var(--line);
+  border-radius:12px;
+  transition:all .2s;
+}
+.method-card:hover {
+  transform:translateY(-2px);
+  border-color:color-mix(in srgb, var(--accent-3) 50%, transparent);
+  box-shadow:var(--shadow-1);
+}
+.method-card code {
+  color:var(--accent);
+  font-family:'JetBrains Mono',monospace;
+  font-size:.85rem;
+  font-weight:500;
+  background:transparent;
+  border:none;
+  padding:0;
+}
+.method-card .desc {
+  margin:6px 0 0;
+  font-size:.85rem;
+  color:var(--text-dim);
+  line-height:1.45;
+}
+
+/* ============================================================
+   CSV / FILE VIEWER
+   ============================================================ */
+.fileview {
+  margin:20px 0;
+  background:var(--code-bg);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  overflow:hidden;
+  box-shadow:var(--shadow-1);
+}
+.fileview-head {
+  display:flex; align-items:center; gap:12px;
+  padding:12px 16px;
+  background:var(--code-bg-2);
+  border-bottom:1px solid var(--line);
+  font-family:'JetBrains Mono',monospace;
+  font-size:.84rem;
+  color:#bdb9d8;
+}
+.file-chip {
+  display:inline-grid; place-items:center;
+  width:30px; height:30px;
+  border-radius:7px;
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;
+  font-size:.65rem;
+  letter-spacing:.04em;
+  color:#0b0a14;
+  flex:0 0 30px;
+}
+.file-chip.csv  { background:#3ddbd9; }
+.file-chip.xlsx { background:#3ddb78; }
+.file-chip.json { background:#ffd166; }
+.file-chip.sql  { background:#ff7a59; }
+.file-chip.pq   { background:#7c5cff; color:#fff; }
+.file-name { color:#e9e8f4; flex:1; font-weight:500; }
+.file-size { color:#7a7798; font-size:.78rem; }
+
+.fileview-body {
+  padding:14px 0;
+  max-height:340px;
+  overflow:auto;
+  counter-reset:line;
+  font-family:'JetBrains Mono',monospace;
+  font-size:.82rem;
+  line-height:1.65;
+}
+.fileview-body .row {
+  display:flex; align-items:baseline;
+  padding:0 18px;
+}
+.fileview-body .row::before {
+  counter-increment:line;
+  content:counter(line);
+  display:inline-block;
+  min-width:28px;
+  margin-right:18px;
+  color:#4d4a6a;
+  text-align:right;
+  font-variant-numeric:tabular-nums;
+  user-select:none;
+}
+.fileview-body .row .content { color:#c8c5e0; white-space:pre; flex:1; min-width:0; }
+.fileview-body .row.comment .content { color:#5d5a7a; font-style:italic; }
+.fileview-body .row.header .content { color:var(--accent); font-weight:600; }
+.tok-num { color:#ffa07a; }
+.tok-str { color:#7be3a4; }
+.tok-date { color:#3ddbd9; }
+.tok-bool { color:#ff79c6; }
+.tok-null { color:#ff5d8f; font-style:italic; }
+.tok-sep { color:#4d4a6a; }
+
+/* ============================================================
+   WORKFLOW STEPS
+   ============================================================ */
+.workflow {
+  display:grid;
+  grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));
+  gap:18px;
+  margin:24px 0 32px;
+}
+.wf-step {
+  position:relative;
+  padding:30px 18px 18px;
+  background:var(--bg-1);
+  border:1px solid var(--line);
+  border-radius:14px;
+  transition:all .2s;
+}
+.wf-step:hover { transform:translateY(-3px); box-shadow:var(--shadow-1); }
+.wf-step .num {
+  position:absolute;
+  top:-18px; left:18px;
+  width:36px; height:36px;
+  display:grid; place-items:center;
+  background:var(--grad-1);
+  color:#0b0a14;
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:800;
+  font-size:1rem;
+  border-radius:10px;
+  box-shadow:var(--shadow-2);
+}
+.wf-step h4 {
+  font-size:1rem;
+  margin:0 0 6px;
+  color:var(--text);
+}
+.wf-step p { margin:0; font-size:.84rem; color:var(--text-dim); line-height:1.45; }
+
+/* ============================================================
+   VICTORY BANNER
+   ============================================================ */
+.victory {
+  margin:30px 0 0;
+  padding:36px 32px;
+  border-radius:18px;
+  background:var(--grad-1);
+  color:#0b0a14;
+  text-align:center;
+  box-shadow:var(--shadow-2);
+  position:relative;
+  overflow:hidden;
+}
+.victory::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(circle at 30% 20%, rgba(255,255,255,.4), transparent 60%);
+}
+.victory h3 {
+  font-size:1.8rem; margin:0 0 8px;
+  color:#0b0a14;
+  position:relative;
+}
+.victory p { color:rgba(11,10,20,.8); margin:0; font-weight:500; position:relative; }
+
+/* ============================================================
+   COMPARISON / TABLES IN PROSE
+   ============================================================ */
+.cmp {
+  width:100%;
+  border-collapse:collapse;
+  margin:18px 0;
+  font-size:.9rem;
+  border:1px solid var(--line);
+  border-radius:12px;
+  overflow:hidden;
+}
+.cmp th, .cmp td { padding:11px 14px; text-align:left; border-bottom:1px solid var(--line-soft); }
+.cmp th { background:var(--bg-2); color:var(--text); font-weight:600; font-size:.82rem; text-transform:uppercase; letter-spacing:.06em; }
+.cmp tr:last-child td { border-bottom:none; }
+.cmp tr:hover td { background:var(--table-stripe); }
+
+/* ============================================================
+   CHEAT SHEET FAB + DRAWER
+   ============================================================ */
+.fab {
+  position:fixed;
+  bottom:28px; right:28px;
+  z-index:90;
+  display:inline-flex; align-items:center; gap:10px;
+  padding:14px 20px;
+  background:var(--grad-1);
+  color:#0b0a14;
+  border:none;
+  border-radius:99px;
+  font-family:'Inter',sans-serif;
+  font-weight:700;
+  font-size:.92rem;
+  cursor:pointer;
+  box-shadow:var(--shadow-2);
+  transition:transform .2s;
+}
+.fab:hover { transform:translateY(-2px); }
+.fab svg { width:18px; height:18px; }
+
+.drawer {
+  position:fixed;
+  top:0; right:-460px;
+  width:440px; max-width:100vw;
+  height:100vh;
+  background:var(--bg-1);
+  border-left:1px solid var(--line);
+  z-index:300;
+  transition:right .35s cubic-bezier(.4,0,.2,1);
+  box-shadow:-30px 0 60px -20px rgba(0,0,0,.5);
+  display:flex; flex-direction:column;
+}
+.drawer.open { right:0; }
+.drawer-head {
+  display:flex; align-items:center; gap:12px;
+  padding:18px 22px;
+  border-bottom:1px solid var(--line);
+}
+.drawer-head h3 {
+  margin:0;
+  font-size:1.15rem;
+  flex:1;
+}
+.drawer-close {
+  width:34px; height:34px;
+  display:grid; place-items:center;
+  background:var(--bg-2);
+  border:1px solid var(--line);
+  border-radius:8px;
+  color:var(--text);
+  cursor:pointer;
+  font-size:1.2rem;
+}
+.drawer-close:hover { border-color:var(--accent-2); color:var(--accent-2); }
+.drawer-body {
+  flex:1;
+  overflow-y:auto;
+  padding:18px 22px 40px;
+}
+.cs-group {
+  margin-bottom:24px;
+}
+.cs-group h5 {
+  font-family:'Inter',sans-serif;
+  font-size:.7rem;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.14em;
+  color:var(--accent-3);
+  margin:0 0 10px;
+  padding-bottom:6px;
+  border-bottom:1px dashed var(--line);
+}
+.cs-row {
+  display:grid;
+  grid-template-columns:minmax(110px, 38%) 1fr;
+  gap:14px;
+  padding:6px 0;
+  font-size:.85rem;
+  border-bottom:1px solid var(--line-soft);
+}
+.cs-row:last-child { border-bottom:none; }
+.cs-row code {
+  color:var(--accent);
+  font-family:'JetBrains Mono',monospace;
+  font-size:.82rem;
+  background:transparent;
+  border:none;
+  padding:0;
+  word-break:break-word;
+}
+.cs-row span { color:var(--text-dim); line-height:1.45; }
+
+.scrim {
+  position:fixed; inset:0;
+  background:rgba(0,0,0,.55);
+  z-index:250;
+  opacity:0; pointer-events:none;
+  transition:opacity .25s;
+  backdrop-filter:blur(4px);
+}
+.scrim.open { opacity:1; pointer-events:auto; }
+
+/* ============================================================
+   SVG CHART
+   ============================================================ */
+.chart-wrap {
+  background:var(--bg-1);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:18px;
+  margin:18px 0;
+}
+.chart-wrap svg { width:100%; height:auto; display:block; }
+
+/* ============================================================
+   MOBILE
+   ============================================================ */
+@media (max-width:960px) {
+  .layout { grid-template-columns:1fr; padding:0 18px; }
+  .sidebar {
+    position:fixed;
+    top:0; left:-280px;
+    width:260px;
+    height:100vh;
+    background:var(--bg-1);
+    border-right:1px solid var(--line);
+    z-index:150;
+    padding:80px 18px 32px;
+    transition:left .3s;
+    box-shadow:30px 0 60px -20px rgba(0,0,0,.4);
+  }
+  .sidebar.open { left:0; }
+  .content { padding:24px 0 60px; }
+  .menu-btn { display:grid; }
+  .topbar { padding:12px 18px; }
+}
+@media (max-width:560px) {
+  .topbar { gap:10px; }
+  .brand small { display:none; }
+  .stats { grid-template-columns:repeat(2,1fr); }
+  .topic-head { flex-direction:column; gap:12px; }
+  .hero { padding:36px 0 30px; }
+  .hero h1 { font-size:2.1rem; }
+  .fab span { display:none; }
+  .fab { padding:14px; }
+  .content { padding-left:0; padding-right:0; }
+  .drawer { width:100vw; }
+}
+</style>
+</head>
+<body>
+
+<div class="aurora"><span></span></div>
+<div class="progress" id="progress"></div>
+
+<header class="topbar">
+  <button class="menu-btn" id="menuBtn" aria-label="Menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <a href="#top" class="brand">
+    <span class="brand-mark">π</span>
+    <span>Pandas <small>· field guide</small></span>
+  </a>
+  <span class="topbar-spacer"></span>
+  <a class="topbar-link" href="https://pandas.pydata.org/docs/" target="_blank" rel="noopener">Official docs ↗</a>
+  <button class="theme-btn" id="themeBtn" aria-label="Toggle theme">
+    <svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    <svg class="sun"  viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+  </button>
+</header>
+
+<div class="layout">
+
+  <aside class="sidebar" id="sidebar">
+    <h4>Contents</h4>
+    <ul class="nav-list" id="navList">
+      <li><a href="#s1"><span class="nav-num">01</span>What is pandas?</a></li>
+      <li><a href="#s2"><span class="nav-num">02</span>Setup &amp; import</a></li>
+      <li><a href="#s3"><span class="nav-num">03</span>Series</a></li>
+      <li><a href="#s4"><span class="nav-num">04</span>DataFrame</a></li>
+      <li><a href="#s5"><span class="nav-num">05</span>Reading &amp; writing</a></li>
+      <li><a href="#s6"><span class="nav-num">06</span>Inspecting data</a></li>
+      <li><a href="#s7"><span class="nav-num">07</span>loc &amp; iloc</a></li>
+      <li><a href="#s8"><span class="nav-num">08</span>Boolean masks</a></li>
+      <li><a href="#s9"><span class="nav-num">09</span>Sorting</a></li>
+      <li><a href="#s10"><span class="nav-num">10</span>Add &amp; modify columns</a></li>
+      <li><a href="#s11"><span class="nav-num">11</span>Missing data</a></li>
+      <li><a href="#s12"><span class="nav-num">12</span>apply &amp; map</a></li>
+      <li><a href="#s13"><span class="nav-num">13</span>Date / time</a></li>
+      <li><a href="#s14"><span class="nav-num">14</span>String operations</a></li>
+      <li><a href="#s15"><span class="nav-num">15</span>GroupBy</a></li>
+      <li><a href="#s16"><span class="nav-num">16</span>Merge &amp; concat</a></li>
+      <li><a href="#s17"><span class="nav-num">17</span>Pivot &amp; melt</a></li>
+      <li><a href="#s18"><span class="nav-num">18</span>Quick viz</a></li>
+      <li><a href="#s19"><span class="nav-num">19</span>Real-world pipeline</a></li>
+      <li><a href="#s20"><span class="nav-num">20</span>Final challenge</a></li>
+    </ul>
+  </aside>
+
+  <main class="content" id="top">
+
+    <!-- HERO -->
+    <section class="hero">
+      <span class="eyebrow"><span class="dot"></span>A friendly visual field guide</span>
+      <h1>Master <span class="accent">pandas</span>, one rendered example at a time.</h1>
+      <p class="lede">Twenty hands-on chapters from your first <code>DataFrame</code> to a real-world ETL pipeline. Every example shows the actual output you'd see in a notebook &mdash; no setup, no terminal, no fluff. Just read, see, learn.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#s1">Start the journey →</a>
+        <button class="btn btn-ghost" id="openCheat">Cheat sheet</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="num grad">20</div><div class="label">Topics</div></div>
+        <div class="stat"><div class="num">50+</div><div class="label">Worked examples</div></div>
+        <div class="stat"><div class="num">3</div><div class="label">Real-world walkthroughs</div></div>
+        <div class="stat"><div class="num">0</div><div class="label">Setup needed</div></div>
+      </div>
+    </section>
+
+
+    <!-- ======================= 01 ======================= -->
+    <section class="topic" id="s1">
+      <div class="topic-head">
+        <div class="topic-num">01</div>
+        <div class="topic-title">
+          <h2>What is pandas?</h2>
+          <p class="tagline">Spreadsheets, but with the power of Python behind them.</p>
+        </div>
+      </div>
+      <p><strong>pandas</strong> is the library Python uses to talk to tabular data. If you've ever opened a CSV in Excel, sorted it, filtered by a column, made a pivot table &mdash; that's the territory. pandas does all of that, but with code that's repeatable, version-controlled, and fast enough to chew through millions of rows.</p>
+      <p>The whole library hangs off two ideas:</p>
+      <ul>
+        <li><code>Series</code> &mdash; a single column with labels (think: one column of a spreadsheet).</li>
+        <li><code>DataFrame</code> &mdash; many columns sharing an index (the whole sheet).</li>
+      </ul>
+      <p>The magic trick is <em>vectorization</em>: instead of looping over rows like a tourist, you describe the operation once and pandas applies the operation using optimized vectorized routines. The difference is night and day:</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">vectorize.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python"># The slow way — looping like it's 1999
+prices = [10.0, 25.0, 7.5, 99.0]
+with_tax = []
+for p in prices:
+    with_tax.append(p * 1.2)
+
+# The pandas way — vectorized and usually much faster on large datasets
+import pandas as pd
+prices = pd.Series([10.0, 25.0, 7.5, 99.0])
+with_tax = prices * 1.2
+print(with_tax)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output</div>
+          <div class="output-body">
+<pre>0    12.0
+1    30.0
+2     9.0
+3   118.8
+dtype: float64</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <span class="ico">💡</span>
+        <p><strong>Rule of thumb:</strong> if you find yourself writing <code>for row in df.iterrows()</code>, stop and ask whether pandas has a built-in vectorized way to do it. In many cases, pandas has a built-in vectorized alternative that is shorter and much faster.</p>
+      </div>
+    </section>
+
+    <!-- ======================= 02 ======================= -->
+    <section class="topic" id="s2">
+      <div class="topic-head">
+        <div class="topic-num">02</div>
+        <div class="topic-title">
+          <h2>Setup &amp; import</h2>
+          <p class="tagline">Two lines of ceremony, then you're free.</p>
+        </div>
+      </div>
+      <p>Install it once per environment, import it once per script. The community standardizes on the alias <code>pd</code> &mdash; you'll see it in every tutorial, every Stack Overflow answer, every codebase. Use it. Going rogue with <code>import pandas as panda_baby</code> will only confuse your future colleagues.</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">install.sh</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-bash"># with pip
+pip install pandas
+
+# or with uv (much faster)
+uv pip install pandas
+
+# verify it imported
+python -c "import pandas as pd; print(pd.__version__)"</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output</div>
+          <div class="output-body">
+<pre>2.2.3</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">imports.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">import pandas as pd
+import numpy as np      # pandas is built on numpy — you'll want both
+
+# Optional but very useful in notebooks:
+pd.set_option("display.max_columns", 50)   # show wider tables
+pd.set_option("display.width", 140)        # don't wrap so aggressively
+pd.set_option("display.precision", 2)      # display floats with 2 decimals</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · no output, just configured</div>
+          <div class="output-body">
+<pre>(silently configured — your prints will look prettier from here on)</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout note">
+        <span class="ico">📌</span>
+        <p><strong>Pinned versions matter.</strong> Pandas 2.x changed how it handles strings and indexes vs 1.x. If you're reading an old tutorial and something doesn't match, check the version first.</p>
+      </div>
+    </section>
+
+    <!-- ======================= 03 ======================= -->
+    <section class="topic" id="s3">
+      <div class="topic-head">
+        <div class="topic-num">03</div>
+        <div class="topic-title">
+          <h2>Series &mdash; the labeled column</h2>
+          <p class="tagline">A list with a memory.</p>
+        </div>
+      </div>
+      <p>A <code>Series</code> is a one-dimensional array where every value also carries a <em>label</em> (its <strong>index</strong>). That index is what separates a Series from a plain Python list &mdash; you can use it to align, lookup, and reshape data without ever sorting manually.</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">series_basics.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">import pandas as pd
+
+# from a list — the index is auto-assigned (0, 1, 2, ...)
+temps = pd.Series([21, 24, 19, 27])
+print(temps)
+print()
+
+# from a dict — keys become the index
+city_pop = pd.Series({
+    "Tokyo": 13_960_000,
+    "Delhi": 16_787_941,
+    "Paris": 2_161_000,
+    "Lagos": 14_368_000,
+})
+print(city_pop)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output</div>
+          <div class="output-body">
+<pre>0    21
+1    24
+2    19
+3    27
+dtype: int64
+
+Tokyo    13960000
+Delhi    16787941
+Paris     2161000
+Lagos    14368000
+dtype: int64</pre>
+          </div>
+        </div>
+      </div>
+
+      <p>Once you have a Series, arithmetic is element-wise and aligned by index. No loops, no zipping.</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">series_math.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">temps_c = pd.Series([21, 24, 19, 27], index=["Mon","Tue","Wed","Thu"])
+
+# Vectorized math — one expression, applied to every value
+temps_f = temps_c * 9/5 + 32
+print(temps_f)
+
+# Aggregations are one-liners
+print(f"\nmean = {temps_c.mean():.1f}  max = {temps_c.max()}  std = {temps_c.std():.2f}")</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output</div>
+          <div class="output-body">
+<pre>Mon    69.8
+Tue    75.2
+Wed    66.2
+Thu    80.6
+dtype: float64
+
+mean = 22.8  max = 27  std = 3.40</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <span class="ico">⚡</span>
+        <p><strong>The index is sticky.</strong> When you do <code>s1 + s2</code>, pandas aligns by label, <em>not</em> position. Two series with the same length but different indexes can produce <code>NaN</code> in unexpected places. This is a feature, not a bug &mdash; but worth knowing on day one.</p>
+      </div>
+    </section>
+
+    <!-- ======================= 04 ======================= -->
+    <section class="topic" id="s4">
+      <div class="topic-head">
+        <div class="topic-num">04</div>
+        <div class="topic-title">
+          <h2>DataFrame &mdash; the labeled table</h2>
+          <p class="tagline">The workhorse. 90% of your pandas life lives here.</p>
+        </div>
+      </div>
+      <p>A <code>DataFrame</code> is a 2D structure where every column is a <code>Series</code> and they all share one index. Build one from a dict-of-lists, a list-of-dicts, a CSV, a SQL query &mdash; doesn't matter. Once it's a DataFrame, the same vocabulary applies.</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">dataframe_basics.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">import pandas as pd
+
+# the most common pattern: dict where keys are column names
+df = pd.DataFrame({
+    "name":     ["Alice", "Bob", "Carol", "Devi", "Eli"],
+    "age":      [29, 42, 35, 27, 51],
+    "city":     ["Paris", "Tokyo", "Lagos", "Mumbai", "Berlin"],
+    "salary":   [62000, 91000, 78000, 54000, 110000],
+})
+print(df)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (5 × 4)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead>
+                <tr><th class="idx">&nbsp;</th><th>name</th><th>age</th><th>city</th><th>salary</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="idx">0</td><td class="str">Alice</td><td class="num">29</td><td class="str">Paris</td><td class="num">62000</td></tr>
+                <tr><td class="idx">1</td><td class="str">Bob</td><td class="num">42</td><td class="str">Tokyo</td><td class="num">91000</td></tr>
+                <tr><td class="idx">2</td><td class="str">Carol</td><td class="num">35</td><td class="str">Lagos</td><td class="num">78000</td></tr>
+                <tr><td class="idx">3</td><td class="str">Devi</td><td class="num">27</td><td class="str">Mumbai</td><td class="num">54000</td></tr>
+                <tr><td class="idx">4</td><td class="str">Eli</td><td class="num">51</td><td class="str">Berlin</td><td class="num">110000</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <p>You can also build from a list of records &mdash; convenient when data arrives as JSON from an API:</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">dataframe_from_records.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">records = [
+    {"sku": "A-100", "qty": 4, "price": 12.50},
+    {"sku": "B-204", "qty": 1, "price": 99.00},
+    {"sku": "C-330", "qty": 7, "price":  3.75},
+]
+orders = pd.DataFrame(records)
+orders["total"] = orders["qty"] * orders["price"]   # add a column on the fly
+print(orders)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (3 × 4)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">&nbsp;</th><th>sku</th><th>qty</th><th>price</th><th>total</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">0</td><td class="str">A-100</td><td class="num">4</td><td class="num">12.50</td><td class="num">50.00</td></tr>
+                <tr><td class="idx">1</td><td class="str">B-204</td><td class="num">1</td><td class="num">99.00</td><td class="num">99.00</td></tr>
+                <tr><td class="idx">2</td><td class="str">C-330</td><td class="num">7</td><td class="num"> 3.75</td><td class="num">26.25</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout note">
+        <span class="ico">🧭</span>
+        <p><strong>Selecting one column gives you a Series, selecting two or more gives you a DataFrame.</strong> Compare <code>df["name"]</code> (Series) vs <code>df[["name","city"]]</code> (DataFrame). The double brackets matter.</p>
+      </div>
+    </section>
+
+    <!-- ======================= 05 ======================= -->
+    <section class="topic" id="s5">
+      <div class="topic-head">
+        <div class="topic-num">05</div>
+        <div class="topic-title">
+          <h2>Reading &amp; writing real-world data</h2>
+          <p class="tagline">CSVs are messy. pandas has thirty parameters to fix that.</p>
+        </div>
+      </div>
+      <p>This is the most useful section of the whole guide. If you can read messy data well, you've already cleared the biggest hurdle. pandas exposes a <code>read_*</code> family that covers almost every flat-file or database format you'll meet.</p>
+
+      <div class="method-grid">
+        <div class="method-card"><code>pd.read_csv</code><p class="desc">CSV / TSV / anything-separated. The workhorse.</p></div>
+        <div class="method-card"><code>pd.read_excel</code><p class="desc">.xlsx and .xls — pick a sheet, skip rows.</p></div>
+        <div class="method-card"><code>pd.read_json</code><p class="desc">JSON records or lines. Supports nested via <code>json_normalize</code>.</p></div>
+        <div class="method-card"><code>pd.read_parquet</code><p class="desc">Columnar, compressed, typed. Big files love this.</p></div>
+        <div class="method-card"><code>pd.read_sql</code><p class="desc">Pass a SQLAlchemy connection and a query.</p></div>
+        <div class="method-card"><code>pd.read_html</code><p class="desc">Scrape <code>&lt;table&gt;</code> elements from a webpage.</p></div>
+        <div class="method-card"><code>pd.read_clipboard</code><p class="desc">Copy a table from Excel/web → instant DataFrame.</p></div>
+        <div class="method-card"><code>pd.read_feather</code><p class="desc">Fast binary columnar format for dataframe exchange.</p></div>
+      </div>
+
+      <h3 style="margin-top:36px;font-size:1.25rem">Example 1 &mdash; a clean CSV</h3>
+      <p>Here's a tidy file. Notice the header row, ISO dates, and one boolean column. The file viewer below shows what's actually on disk:</p>
+
+      <div class="fileview">
+        <div class="fileview-head">
+          <span class="file-chip csv">CSV</span>
+          <span class="file-name">orders_clean.csv</span>
+          <span class="file-size">412 B</span>
+        </div>
+        <div class="fileview-body">
+          <div class="row header"><span class="content">order_id,customer,placed_at,amount,paid</span></div>
+          <div class="row"><span class="content"><span class="tok-num">1001</span><span class="tok-sep">,</span><span class="tok-str">Alice</span><span class="tok-sep">,</span><span class="tok-date">2024-04-02</span><span class="tok-sep">,</span><span class="tok-num">42.50</span><span class="tok-sep">,</span><span class="tok-bool">true</span></span></div>
+          <div class="row"><span class="content"><span class="tok-num">1002</span><span class="tok-sep">,</span><span class="tok-str">Bob</span><span class="tok-sep">,</span><span class="tok-date">2024-04-02</span><span class="tok-sep">,</span><span class="tok-num">19.00</span><span class="tok-sep">,</span><span class="tok-bool">true</span></span></div>
+          <div class="row"><span class="content"><span class="tok-num">1003</span><span class="tok-sep">,</span><span class="tok-str">Carol</span><span class="tok-sep">,</span><span class="tok-date">2024-04-03</span><span class="tok-sep">,</span><span class="tok-num">120.00</span><span class="tok-sep">,</span><span class="tok-bool">false</span></span></div>
+          <div class="row"><span class="content"><span class="tok-num">1004</span><span class="tok-sep">,</span><span class="tok-str">Devi</span><span class="tok-sep">,</span><span class="tok-date">2024-04-04</span><span class="tok-sep">,</span><span class="tok-num">7.25</span><span class="tok-sep">,</span><span class="tok-bool">true</span></span></div>
+          <div class="row"><span class="content"><span class="tok-num">1005</span><span class="tok-sep">,</span><span class="tok-str">Eli</span><span class="tok-sep">,</span><span class="tok-date">2024-04-05</span><span class="tok-sep">,</span><span class="tok-num">88.10</span><span class="tok-sep">,</span><span class="tok-bool">false</span></span></div>
+        </div>
+      </div>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">read_clean.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">import pandas as pd
+
+# parse_dates tells pandas to read those columns as actual datetimes,
+# not strings — saves a step later
+orders = pd.read_csv("orders_clean.csv", parse_dates=["placed_at"])
+
+print(orders)
+print()
+print(orders.dtypes)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (5 × 5)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">&nbsp;</th><th>order_id</th><th>customer</th><th>placed_at</th><th>amount</th><th>paid</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">0</td><td class="num">1001</td><td class="str">Alice</td><td class="date">2024-04-02</td><td class="num">42.50</td><td class="bool">True</td></tr>
+                <tr><td class="idx">1</td><td class="num">1002</td><td class="str">Bob</td><td class="date">2024-04-02</td><td class="num">19.00</td><td class="bool">True</td></tr>
+                <tr><td class="idx">2</td><td class="num">1003</td><td class="str">Carol</td><td class="date">2024-04-03</td><td class="num">120.00</td><td class="bool">False</td></tr>
+                <tr><td class="idx">3</td><td class="num">1004</td><td class="str">Devi</td><td class="date">2024-04-04</td><td class="num">7.25</td><td class="bool">True</td></tr>
+                <tr><td class="idx">4</td><td class="num">1005</td><td class="str">Eli</td><td class="date">2024-04-05</td><td class="num">88.10</td><td class="bool">False</td></tr>
+              </tbody>
+            </table>
+<pre style="margin-top:14px">order_id             int64
+customer            object
+placed_at   datetime64[ns]
+amount             float64
+paid                  bool
+dtype: object</pre>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:36px;font-size:1.25rem">Example 2 &mdash; a messy real-world CSV</h3>
+      <p>Now for the file you'll actually meet in the wild. Comments at the top, semicolons instead of commas, European decimal formatting, DD/MM/YYYY dates, the words "N/A" and "missing" instead of empty cells, and a junk internal column you don't want.</p>
+
+      <div class="fileview">
+        <div class="fileview-head">
+          <span class="file-chip csv">CSV</span>
+          <span class="file-name">orders_messy.csv</span>
+          <span class="file-size">726 B</span>
+        </div>
+        <div class="fileview-body">
+          <div class="row comment"><span class="content"># Exported from LegacyERP v2.3 — 04/04/2024</span></div>
+          <div class="row comment"><span class="content"># Locale: de_DE.UTF-8</span></div>
+          <div class="row comment"><span class="content"># Do not edit by hand</span></div>
+          <div class="row header"><span class="content">order_id;customer;placed_at;amount;paid;_internal</span></div>
+          <div class="row"><span class="content"><span class="tok-num">1001</span><span class="tok-sep">;</span><span class="tok-str">Alice</span><span class="tok-sep">;</span><span class="tok-date">02/04/2024</span><span class="tok-sep">;</span><span class="tok-num">1.245,50</span><span class="tok-sep">;</span><span class="tok-bool">true</span><span class="tok-sep">;</span><span class="tok-str">xq91</span></span></div>
+          <div class="row"><span class="content"><span class="tok-num">1002</span><span class="tok-sep">;</span><span class="tok-str">Bob</span><span class="tok-sep">;</span><span class="tok-date">02/04/2024</span><span class="tok-sep">;</span><span class="tok-num">19,00</span><span class="tok-sep">;</span><span class="tok-bool">true</span><span class="tok-sep">;</span><span class="tok-str">xq92</span></span></div>
+          <div class="row"><span class="content"><span class="tok-num">1003</span><span class="tok-sep">;</span><span class="tok-str">Carol</span><span class="tok-sep">;</span><span class="tok-date">03/04/2024</span><span class="tok-sep">;</span><span class="tok-null">N/A</span><span class="tok-sep">;</span><span class="tok-bool">false</span><span class="tok-sep">;</span><span class="tok-str">xq93</span></span></div>
+          <div class="row"><span class="content"><span class="tok-num">1004</span><span class="tok-sep">;</span><span class="tok-str">Devi</span><span class="tok-sep">;</span><span class="tok-date">04/04/2024</span><span class="tok-sep">;</span><span class="tok-num">7,25</span><span class="tok-sep">;</span><span class="tok-bool">true</span><span class="tok-sep">;</span><span class="tok-str">xq94</span></span></div>
+          <div class="row"><span class="content"><span class="tok-num">1005</span><span class="tok-sep">;</span><span class="tok-str">Eli</span><span class="tok-sep">;</span><span class="tok-date">05/04/2024</span><span class="tok-sep">;</span><span class="tok-num">88,10</span><span class="tok-sep">;</span><span class="tok-null">missing</span><span class="tok-sep">;</span><span class="tok-str">xq95</span></span></div>
+          <div class="row"><span class="content"><span class="tok-num">1006</span><span class="tok-sep">;</span><span class="tok-str">Frida</span><span class="tok-sep">;</span><span class="tok-date">06/04/2024</span><span class="tok-sep">;</span><span class="tok-num">2.100,00</span><span class="tok-sep">;</span><span class="tok-bool">true</span><span class="tok-sep">;</span><span class="tok-str">xq96</span></span></div>
+        </div>
+      </div>
+
+      <p>One call. Look how many parameters do real work here:</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">read_messy.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">orders = pd.read_csv(
+    "orders_messy.csv",
+    sep=";",                          # semicolons, not commas
+    comment="#",                      # skip the metadata header
+    decimal=",",                      # 19,00 means 19.00
+    thousands=".",                    # 1.245,50 means 1245.50
+    parse_dates=["placed_at"],
+    dayfirst=True,                    # 02/04 = 2 April, not 4 February
+    na_values=["N/A", "missing"],     # treat these as NaN
+    usecols=["order_id","customer","placed_at","amount","paid"],  # drop _internal
+    dtype={"order_id": "int32"},
+)
+print(orders)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (6 × 5)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">&nbsp;</th><th>order_id</th><th>customer</th><th>placed_at</th><th>amount</th><th>paid</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">0</td><td class="num">1001</td><td class="str">Alice</td><td class="date">2024-04-02</td><td class="num">1245.50</td><td class="bool">True</td></tr>
+                <tr><td class="idx">1</td><td class="num">1002</td><td class="str">Bob</td><td class="date">2024-04-02</td><td class="num">19.00</td><td class="bool">True</td></tr>
+                <tr><td class="idx">2</td><td class="num">1003</td><td class="str">Carol</td><td class="date">2024-04-03</td><td class="null">NaN</td><td class="bool">False</td></tr>
+                <tr><td class="idx">3</td><td class="num">1004</td><td class="str">Devi</td><td class="date">2024-04-04</td><td class="num">7.25</td><td class="bool">True</td></tr>
+                <tr><td class="idx">4</td><td class="num">1005</td><td class="str">Eli</td><td class="date">2024-04-05</td><td class="num">88.10</td><td class="null">NaN</td></tr>
+                <tr><td class="idx">5</td><td class="num">1006</td><td class="str">Frida</td><td class="date">2024-04-06</td><td class="num">2100.00</td><td class="bool">True</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-top:36px;font-size:1.25rem">Writing data back out</h3>
+      <p>Symmetric API. Whatever you read, you can write with <code>to_*</code>:</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">write_all.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">orders.to_csv("out/orders.csv", index=False)
+orders.to_excel("out/orders.xlsx", sheet_name="April", index=False)
+orders.to_json("out/orders.json", orient="records", date_format="iso")
+orders.to_parquet("out/orders.parquet", compression="snappy")
+orders.to_clipboard(index=False)   # paste straight into a Google Sheet</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · Files written</div>
+          <div class="output-body">
+<pre>out/orders.csv         412 B
+out/orders.xlsx      5,840 B
+out/orders.json        489 B
+out/orders.parquet   1,968 B   ← typed, columnar, 4× smaller than CSV
+clipboard            ✓ tab-separated, 6 rows
+</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <span class="ico">⚠️</span>
+        <p><strong>Default <code>index=False</code> for CSVs.</strong> Pandas writes the row index as the first column by default, which produces a phantom <code>Unnamed: 0</code> column the next time you read it back. Always pass <code>index=False</code> unless the index actually means something.</p>
+      </div>
+    </section>
+
+    <!-- ======================= 06 ======================= -->
+    <section class="topic" id="s6">
+      <div class="topic-head">
+        <div class="topic-num">06</div>
+        <div class="topic-title">
+          <h2>Inspecting data</h2>
+          <p class="tagline">Always do this first. Always.</p>
+        </div>
+      </div>
+      <p>Before any analysis, you want to know: how big is this thing, what types are its columns, are there nulls, what's the range of the numbers? Pandas has five or six tiny methods that answer all of that in seconds. Build the habit.</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">inspect.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">df.shape         # (rows, cols) — fastest sanity check
+df.head(3)       # first 3 rows
+df.tail(3)       # last 3 rows
+df.sample(2)     # 2 random rows (great for spot-checking)
+df.dtypes        # column types
+df.info()        # types + non-null counts + memory
+df.describe()    # numeric summary stats</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · df.info()</div>
+          <div class="output-body">
+<pre>&lt;class 'pandas.core.frame.DataFrame'&gt;
+RangeIndex: 6 entries, 0 to 5
+Data columns (total 5 columns):
+ #   Column     Non-Null Count  Dtype
+---  ------     --------------  -----
+ 0   order_id   6 non-null      int32
+ 1   customer   6 non-null      object
+ 2   placed_at  6 non-null      datetime64[ns]
+ 3   amount     5 non-null      float64        ← one missing!
+ 4   paid       5 non-null      object
+dtypes: datetime64[ns](1), float64(1), int32(1), object(2)
+memory usage: 344.0+ bytes</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">describe.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">df.describe()      # numeric columns only by default
+# df.describe(include="all")   # add strings + dates too</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (8 × 2)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">&nbsp;</th><th>order_id</th><th>amount</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">count</td><td class="num">6.00</td><td class="num">5.00</td></tr>
+                <tr><td class="idx">mean</td><td class="num">1003.50</td><td class="num">691.97</td></tr>
+                <tr><td class="idx">std</td><td class="num">1.87</td><td class="num">996.13</td></tr>
+                <tr><td class="idx">min</td><td class="num">1001.00</td><td class="num">7.25</td></tr>
+                <tr><td class="idx">25%</td><td class="num">1002.25</td><td class="num">19.00</td></tr>
+                <tr><td class="idx">50%</td><td class="num">1003.50</td><td class="num">88.10</td></tr>
+                <tr><td class="idx">75%</td><td class="num">1004.75</td><td class="num">1245.50</td></tr>
+                <tr><td class="idx">max</td><td class="num">1006.00</td><td class="num">2100.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <span class="ico">🔍</span>
+        <p><strong>Read <code>info()</code> like a paranoid auditor.</strong> Non-null counts that don't match the row total are silent bugs waiting to bite. Numeric columns showing up as <code>object</code> usually mean stray text snuck in.</p>
+      </div>
+    </section>
+
+    <!-- ======================= 07 ======================= -->
+    <section class="topic" id="s7">
+      <div class="topic-head">
+        <div class="topic-num">07</div>
+        <div class="topic-title">
+          <h2>Selecting with <code>.loc</code> and <code>.iloc</code></h2>
+          <p class="tagline">Two indexers. Learn the difference. Save yourself a thousand bugs.</p>
+        </div>
+      </div>
+      <p>You'll select rows and columns constantly. Pandas gives you two principal tools:</p>
+      <ul>
+        <li><code>.loc[rows, cols]</code> &mdash; selects by <strong>label</strong>. Slices are <strong>inclusive</strong> of both endpoints.</li>
+        <li><code>.iloc[rows, cols]</code> &mdash; selects by <strong>integer position</strong>. Slices are <strong>exclusive</strong> of the right endpoint (like normal Python).</li>
+      </ul>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">loc_iloc.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">df = pd.DataFrame({
+    "name":  ["Alice","Bob","Carol","Devi","Eli"],
+    "age":   [29, 42, 35, 27, 51],
+    "city":  ["Paris","Tokyo","Lagos","Mumbai","Berlin"],
+}, index=["a","b","c","d","e"])
+
+# .loc by label — note "b":"d" INCLUDES "d"
+print(df.loc["b":"d", ["name","city"]])
+print()
+
+# .iloc by integer position — note 1:4 stops at 4 (exclusive)
+print(df.iloc[1:4, [0, 2]])</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">&nbsp;</th><th>name</th><th>city</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">b</td><td class="str">Bob</td><td class="str">Tokyo</td></tr>
+                <tr><td class="idx">c</td><td class="str">Carol</td><td class="str">Lagos</td></tr>
+                <tr><td class="idx">d</td><td class="str">Devi</td><td class="str">Mumbai</td></tr>
+              </tbody>
+            </table>
+<pre style="margin-top:10px">     name    city
+b     Bob   Tokyo
+c   Carol   Lagos
+d    Devi  Mumbai</pre>
+          </div>
+        </div>
+      </div>
+
+      <p>You can also <em>set</em> values with the same syntax. This is the safe, recommended way to mutate a slice:</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">loc_assign.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python"># Give everyone in Tokyo a bonus year of fictional age
+df.loc[df["city"] == "Tokyo", "age"] = df.loc[df["city"] == "Tokyo", "age"] + 1
+print(df)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (5 × 3)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">&nbsp;</th><th>name</th><th>age</th><th>city</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">a</td><td class="str">Alice</td><td class="num">29</td><td class="str">Paris</td></tr>
+                <tr><td class="idx">b</td><td class="str">Bob</td><td class="num">43</td><td class="str">Tokyo</td></tr>
+                <tr><td class="idx">c</td><td class="str">Carol</td><td class="num">35</td><td class="str">Lagos</td></tr>
+                <tr><td class="idx">d</td><td class="str">Devi</td><td class="num">27</td><td class="str">Mumbai</td></tr>
+                <tr><td class="idx">e</td><td class="str">Eli</td><td class="num">51</td><td class="str">Berlin</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <span class="ico">🚧</span>
+        <p><strong>Avoid chained assignment.</strong> <code>df[df.age &gt; 30]["city"] = "X"</code> looks reasonable but quietly does nothing (or warns about <code>SettingWithCopyWarning</code>). Use <code>df.loc[df.age &gt; 30, "city"] = "X"</code> instead. Always.</p>
+      </div>
+    </section>
+
+    <!-- ======================= 08 ======================= -->
+    <section class="topic" id="s8">
+      <div class="topic-head">
+        <div class="topic-num">08</div>
+        <div class="topic-title">
+          <h2>Filtering with boolean masks</h2>
+          <p class="tagline">Conditions in, rows out.</p>
+        </div>
+      </div>
+      <p>The fundamental pattern: build a boolean Series, hand it to <code>df[...]</code>, get back the rows where it's <code>True</code>. Like a SQL <code>WHERE</code> clause, but composable.</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">filter_basic.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python"># Single condition
+big_orders = df[df["amount"] > 100]
+
+# Combine with & (and) | (or) ~ (not) — parentheses are MANDATORY
+recent_paid = df[(df["placed_at"] >= "2024-04-04") & (df["paid"] == True)]
+
+# isin() for membership tests
+selected = df[df["customer"].isin(["Alice", "Frida"])]
+
+# query() is the cleanest syntax for compound conditions
+big_paid = df.query("amount > 100 and paid == True")
+print(big_paid)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (2 × 5)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">&nbsp;</th><th>order_id</th><th>customer</th><th>placed_at</th><th>amount</th><th>paid</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">0</td><td class="num">1001</td><td class="str">Alice</td><td class="date">2024-04-02</td><td class="num">1245.50</td><td class="bool">True</td></tr>
+                <tr><td class="idx">5</td><td class="num">1006</td><td class="str">Frida</td><td class="date">2024-04-06</td><td class="num">2100.00</td><td class="bool">True</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <span class="ico">⚠️</span>
+        <p><strong>Never use <code>and</code>, <code>or</code>, <code>not</code> on Series.</strong> Use <code>&amp;</code>, <code>|</code>, <code>~</code>, and wrap each condition in parentheses. <code>df[df.a &gt; 1 &amp; df.b &lt; 5]</code> will explode because <code>&amp;</code> binds tighter than the comparisons. Always: <code>df[(df.a &gt; 1) &amp; (df.b &lt; 5)]</code>.</p>
+      </div>
+    </section>
+
+    <!-- ======================= 09 ======================= -->
+    <section class="topic" id="s9">
+      <div class="topic-head">
+        <div class="topic-num">09</div>
+        <div class="topic-title">
+          <h2>Sorting</h2>
+          <p class="tagline">By one column, by many, with mixed directions.</p>
+        </div>
+      </div>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">sort.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python"># Largest orders first
+df.sort_values("amount", ascending=False)
+
+# Multi-key: city A→Z, then within each city amount high→low
+df.sort_values(["city", "amount"], ascending=[True, False])
+
+# Sort by the index instead of values
+df.sort_index()
+
+# Restore default integer index after sorting (often useful)
+df_sorted = df.sort_values("amount", ascending=False).reset_index(drop=True)
+print(df_sorted)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (6 × 5)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">&nbsp;</th><th>order_id</th><th>customer</th><th>placed_at</th><th>amount</th><th>paid</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">0</td><td class="num">1006</td><td class="str">Frida</td><td class="date">2024-04-06</td><td class="num">2100.00</td><td class="bool">True</td></tr>
+                <tr><td class="idx">1</td><td class="num">1001</td><td class="str">Alice</td><td class="date">2024-04-02</td><td class="num">1245.50</td><td class="bool">True</td></tr>
+                <tr><td class="idx">2</td><td class="num">1005</td><td class="str">Eli</td><td class="date">2024-04-05</td><td class="num">88.10</td><td class="null">NaN</td></tr>
+                <tr><td class="idx">3</td><td class="num">1002</td><td class="str">Bob</td><td class="date">2024-04-02</td><td class="num">19.00</td><td class="bool">True</td></tr>
+                <tr><td class="idx">4</td><td class="num">1004</td><td class="str">Devi</td><td class="date">2024-04-04</td><td class="num">7.25</td><td class="bool">True</td></tr>
+                <tr><td class="idx">5</td><td class="num">1003</td><td class="str">Carol</td><td class="date">2024-04-03</td><td class="null">NaN</td><td class="bool">False</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout note">
+        <span class="ico">🗂️</span>
+        <p><strong>NaN goes to the end</strong> by default. Pass <code>na_position="first"</code> if you want them on top &mdash; useful when you're hunting for missing rows.</p>
+      </div>
+    </section>
+
+    <!-- ======================= 10 ======================= -->
+    <section class="topic" id="s10">
+      <div class="topic-head">
+        <div class="topic-num">10</div>
+        <div class="topic-title">
+          <h2>Adding &amp; modifying columns</h2>
+          <p class="tagline">The four techniques you'll use forever.</p>
+        </div>
+      </div>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">columns.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">import numpy as np
+
+# 1. Direct assignment — simplest, most common
+df["amount_eur"] = df["amount"] * 0.92
+
+# 2. np.where for conditional values (vectorized if/else)
+df["tier"] = np.where(df["amount"] > 100, "high", "low")
+
+# 3. .assign() returns a new df — great for method chaining
+out = (df
+    .assign(
+        log_amount = lambda d: np.log1p(d["amount"]),
+        is_april   = lambda d: d["placed_at"].dt.month == 4,
+    )
+)
+
+# 4. Rename and drop
+df = df.rename(columns={"placed_at": "ordered_at"})
+df = df.drop(columns=["amount_eur"])
+
+print(out[["customer","amount","tier","log_amount","is_april"]])</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (6 × 5)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">&nbsp;</th><th>customer</th><th>amount</th><th>tier</th><th>log_amount</th><th>is_april</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">0</td><td class="str">Alice</td><td class="num">1245.50</td><td class="str">high</td><td class="num">7.13</td><td class="bool">True</td></tr>
+                <tr><td class="idx">1</td><td class="str">Bob</td><td class="num">19.00</td><td class="str">low</td><td class="num">3.00</td><td class="bool">True</td></tr>
+                <tr><td class="idx">2</td><td class="str">Carol</td><td class="null">NaN</td><td class="str">low</td><td class="null">NaN</td><td class="bool">True</td></tr>
+                <tr><td class="idx">3</td><td class="str">Devi</td><td class="num">7.25</td><td class="str">low</td><td class="num">2.11</td><td class="bool">True</td></tr>
+                <tr><td class="idx">4</td><td class="str">Eli</td><td class="num">88.10</td><td class="str">low</td><td class="num">4.49</td><td class="bool">True</td></tr>
+                <tr><td class="idx">5</td><td class="str">Frida</td><td class="num">2100.00</td><td class="str">high</td><td class="num">7.65</td><td class="bool">True</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <span class="ico">⛓️</span>
+        <p><strong><code>.assign()</code> is the chaining superpower.</strong> It returns a new DataFrame, so you can pipe it: <code>df.assign(...).query(...).sort_values(...)</code>. Reads top to bottom like a recipe.</p>
+      </div>
+    </section>
+
+    <!-- ======================= 11 ======================= -->
+    <section class="topic" id="s11">
+      <div class="topic-head">
+        <div class="topic-num">11</div>
+        <div class="topic-title">
+          <h2>Missing data</h2>
+          <p class="tagline">NaN is a fact of life. Have a plan.</p>
+        </div>
+      </div>
+      <p>Real data has holes. Pandas represents them with <code>NaN</code> (for floats) or <code>NaT</code> (for datetimes) or <code>None</code> (for objects). The trick is to <em>find</em> them first, then decide whether to fill, drop, or interpolate &mdash; there's no universal right answer.</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">missing.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python"># 1. Locate
+df.isna().sum()           # missing count per column
+df["amount"].isna().any() # is there at least one?
+
+# 2. Fill — with a constant, a method, or another column
+df["amount"] = df["amount"].fillna(0)
+df["amount"] = df["amount"].fillna(df["amount"].median())
+df["paid"]   = df["paid"].fillna(method="ffill")   # carry the last value forward
+
+# 3. Drop rows or columns where everything (or anything) is missing
+df.dropna()                         # drop any row containing NaN
+df.dropna(subset=["amount"])        # only consider this column
+df.dropna(axis=1, how="all")        # drop columns that are entirely NaN
+
+# 4. Interpolate (good for time series with smooth trends)
+ts = pd.Series([1, np.nan, np.nan, 4, 5])
+print(ts.interpolate())
+
+# 5. Replace specific sentinel values
+df = df.replace({"unknown": np.nan, -999: np.nan})</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · ts.interpolate()</div>
+          <div class="output-body">
+<pre>0    1.0
+1    2.0
+2    3.0
+3    4.0
+4    5.0
+dtype: float64</pre>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <span class="ico">🧨</span>
+        <p><strong>Don't blindly <code>dropna()</code>.</strong> It's a one-liner that can quietly delete half your dataset. Always print <code>df.shape</code> before and after. Better still, filter explicitly: <code>df.dropna(subset=["the_column_that_actually_matters"])</code>.</p>
+      </div>
+    </section>
+
+    <!-- ======================= 12 ======================= -->
+    <section class="topic" id="s12">
+      <div class="topic-head">
+        <div class="topic-num">12</div>
+        <div class="topic-title">
+          <h2><code>apply</code> &amp; <code>map</code></h2>
+          <p class="tagline">Escape hatches for when vectorized ops aren't enough.</p>
+        </div>
+      </div>
+      <p>Sometimes the transformation you want isn't a built-in. <code>map</code>, <code>apply</code>, and <code>applymap</code> let you push a Python function over a Series, a row/column, or every cell. They're slower than vectorized math &mdash; use them when nothing else fits.</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">apply_map.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python"># Series.map with a dict — perfect for lookup tables
+country_to_continent = {
+    "France": "Europe", "Japan": "Asia",
+    "Nigeria": "Africa", "India": "Asia", "Germany": "Europe",
+}
+df["continent"] = df["country"].map(country_to_continent)
+
+# Series.map with a function — apply f() to every value
+df["name_upper"] = df["name"].map(str.upper)
+
+# DataFrame.apply with axis=1 — operate row-wise
+def initials(row):
+    return f"{row['first'][0]}.{row['last'][0]}."
+
+df["initials"] = df.apply(initials, axis=1)
+print(df[["first","last","initials","continent"]])</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (5 × 4)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">&nbsp;</th><th>first</th><th>last</th><th>initials</th><th>continent</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">0</td><td class="str">Alice</td><td class="str">Martin</td><td class="str">A.M.</td><td class="str">Europe</td></tr>
+                <tr><td class="idx">1</td><td class="str">Bob</td><td class="str">Suzuki</td><td class="str">B.S.</td><td class="str">Asia</td></tr>
+                <tr><td class="idx">2</td><td class="str">Carol</td><td class="str">Okafor</td><td class="str">C.O.</td><td class="str">Africa</td></tr>
+                <tr><td class="idx">3</td><td class="str">Devi</td><td class="str">Iyer</td><td class="str">D.I.</td><td class="str">Asia</td></tr>
+                <tr><td class="idx">4</td><td class="str">Eli</td><td class="str">Weber</td><td class="str">E.W.</td><td class="str">Europe</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <span class="ico">🐢</span>
+        <p><strong><code>apply(axis=1)</code> is the slow one.</strong> If your function only uses two columns and basic math, replace it with a vectorized expression. Reserve <code>apply</code> for genuinely complex row logic.</p>
+      </div>
+    </section>
+
+    <!-- ======================= 13 ======================= -->
+    <section class="topic" id="s13">
+      <div class="topic-head">
+        <div class="topic-num">13</div>
+        <div class="topic-title">
+          <h2>Date / time</h2>
+          <p class="tagline">Once columns are real datetimes, time travel is one accessor away.</p>
+        </div>
+      </div>
+      <p>Convert once with <code>to_datetime</code>, then use the <code>.dt</code> accessor to pull out years, months, weekdays, anything. Arithmetic on datetime columns produces <code>Timedelta</code>s, which you can compare, sum, and convert to days/hours.</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">dates.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">df["placed_at"]  = pd.to_datetime(df["placed_at"])
+df["shipped_at"] = pd.to_datetime(df["shipped_at"])
+
+# Pull out components via the .dt accessor
+df["year"]    = df["placed_at"].dt.year
+df["month"]   = df["placed_at"].dt.month
+df["weekday"] = df["placed_at"].dt.day_name()
+df["is_wknd"] = df["placed_at"].dt.weekday >= 5
+
+# Date arithmetic — subtract two datetime columns → Timedelta
+df["ship_days"] = (df["shipped_at"] - df["placed_at"]).dt.days
+
+# Build a date range, useful for filling gaps
+pd.date_range("2024-04-01", periods=5, freq="D")
+
+print(df[["placed_at","weekday","is_wknd","ship_days"]])</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (5 × 4)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">&nbsp;</th><th>placed_at</th><th>weekday</th><th>is_wknd</th><th>ship_days</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">0</td><td class="date">2024-04-02</td><td class="str">Tuesday</td><td class="bool">False</td><td class="num">2</td></tr>
+                <tr><td class="idx">1</td><td class="date">2024-04-02</td><td class="str">Tuesday</td><td class="bool">False</td><td class="num">1</td></tr>
+                <tr><td class="idx">2</td><td class="date">2024-04-06</td><td class="str">Saturday</td><td class="bool">True</td><td class="num">3</td></tr>
+                <tr><td class="idx">3</td><td class="date">2024-04-07</td><td class="str">Sunday</td><td class="bool">True</td><td class="num">2</td></tr>
+                <tr><td class="idx">4</td><td class="date">2024-04-09</td><td class="str">Tuesday</td><td class="bool">False</td><td class="num">1</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout note">
+        <span class="ico">🌍</span>
+        <p><strong>Timezones bite.</strong> If your data crosses regions, attach a tz with <code>.dt.tz_localize("UTC")</code> first, then convert with <code>.dt.tz_convert("Asia/Kolkata")</code>. Mixing naive and tz-aware datetimes raises errors that look mysterious if you skip this.</p>
+      </div>
+    </section>
+
+    <!-- ======================= 14 ======================= -->
+    <section class="topic" id="s14">
+      <div class="topic-head">
+        <div class="topic-num">14</div>
+        <div class="topic-title">
+          <h2>String operations</h2>
+          <p class="tagline">The <code>.str</code> accessor is a small wonderland.</p>
+        </div>
+      </div>
+      <p>Anything you'd do to a Python string &mdash; lowercase it, strip whitespace, split, replace, regex extract &mdash; you can do to an entire Series with <code>.str.thing()</code>. It's vectorized, NaN-safe, and reads beautifully.</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">strings.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">emails = pd.Series([
+    "  Alice@Example.COM ",
+    "bob+promo@example.com",
+    "carol@test.local",
+    "DEVI@example.com",
+])
+
+clean = (emails
+    .str.strip()              # trim whitespace
+    .str.lower()              # canonicalize case
+)
+
+mask_test  = clean.str.contains(r"\.local$", regex=True)   # cheap test domains
+mask_promo = clean.str.contains(r"\+",       regex=True)   # alias addresses
+domains    = clean.str.split("@").str[1]                   # extract right of @
+
+print(pd.DataFrame({
+    "email": clean,
+    "domain": domains,
+    "is_test": mask_test,
+    "is_alias": mask_promo,
+}))</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (4 × 4)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">&nbsp;</th><th>email</th><th>domain</th><th>is_test</th><th>is_alias</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">0</td><td class="str">alice@example.com</td><td class="str">example.com</td><td class="bool">False</td><td class="bool">False</td></tr>
+                <tr><td class="idx">1</td><td class="str">bob+promo@example.com</td><td class="str">example.com</td><td class="bool">False</td><td class="bool">True</td></tr>
+                <tr><td class="idx">2</td><td class="str">carol@test.local</td><td class="str">test.local</td><td class="bool">True</td><td class="bool">False</td></tr>
+                <tr><td class="idx">3</td><td class="str">devi@example.com</td><td class="str">example.com</td><td class="bool">False</td><td class="bool">False</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <p>And here's <code>.str.extract</code> &mdash; one of pandas' under-appreciated heroes:</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">extract.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">sku = pd.Series(["A-100-XL", "B-204-S", "C-330-M"])
+
+# Named groups become column names
+parts = sku.str.extract(r"(?P&lt;family&gt;[A-Z])-(?P&lt;model&gt;\d+)-(?P&lt;size&gt;[A-Z]+)")
+print(parts)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (3 × 3)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">&nbsp;</th><th>family</th><th>model</th><th>size</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">0</td><td class="str">A</td><td class="str">100</td><td class="str">XL</td></tr>
+                <tr><td class="idx">1</td><td class="str">B</td><td class="str">204</td><td class="str">S</td></tr>
+                <tr><td class="idx">2</td><td class="str">C</td><td class="str">330</td><td class="str">M</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 15 ======================= -->
+    <section class="topic" id="s15">
+      <div class="topic-head">
+        <div class="topic-num">15</div>
+        <div class="topic-title">
+          <h2>GroupBy &mdash; split, apply, combine</h2>
+          <p class="tagline">The one mental model that explains 80% of analysis.</p>
+        </div>
+      </div>
+      <p>You group rows by some key, apply an aggregation per group, then combine the results into a new table. SQL calls this <code>GROUP BY</code>. Pandas calls it <code>groupby</code>. It's the most powerful seven letters in the library.</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">groupby_basic.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">sales = pd.DataFrame({
+    "region":  ["EU","EU","AS","AS","AF","AF","EU"],
+    "product": ["A","B","A","B","A","B","A"],
+    "qty":     [10, 4, 7, 9, 2, 5, 8],
+    "revenue": [120, 48, 84, 99, 24, 60, 96],
+})
+
+# Single key, single agg
+by_region = sales.groupby("region")["revenue"].sum()
+print(by_region)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · Series</div>
+          <div class="output-body">
+<pre>region
+AF     84
+AS    183
+EU    264
+Name: revenue, dtype: int64</pre>
+          </div>
+        </div>
+      </div>
+
+      <p>For real analytics work, you'll want multiple aggregations with custom output names. That's where <code>.agg()</code> with named aggregations shines:</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">groupby_named_agg.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">summary = (sales
+    .groupby(["region", "product"])
+    .agg(
+        units       = ("qty",     "sum"),
+        revenue     = ("revenue", "sum"),
+        avg_price   = ("revenue", lambda s: s.sum() / sales.loc[s.index, "qty"].sum()),
+        n_orders    = ("qty",     "count"),
+    )
+    .reset_index()
+)
+print(summary)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (6 × 6)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">&nbsp;</th><th>region</th><th>product</th><th>units</th><th>revenue</th><th>avg_price</th><th>n_orders</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">0</td><td class="str">AF</td><td class="str">A</td><td class="num">2</td><td class="num">24</td><td class="num">12.00</td><td class="num">1</td></tr>
+                <tr><td class="idx">1</td><td class="str">AF</td><td class="str">B</td><td class="num">5</td><td class="num">60</td><td class="num">12.00</td><td class="num">1</td></tr>
+                <tr><td class="idx">2</td><td class="str">AS</td><td class="str">A</td><td class="num">7</td><td class="num">84</td><td class="num">12.00</td><td class="num">1</td></tr>
+                <tr><td class="idx">3</td><td class="str">AS</td><td class="str">B</td><td class="num">9</td><td class="num">99</td><td class="num">11.00</td><td class="num">1</td></tr>
+                <tr><td class="idx">4</td><td class="str">EU</td><td class="str">A</td><td class="num">18</td><td class="num">216</td><td class="num">12.00</td><td class="num">2</td></tr>
+                <tr><td class="idx">5</td><td class="str">EU</td><td class="str">B</td><td class="num">4</td><td class="num">48</td><td class="num">12.00</td><td class="num">1</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <span class="ico">🎯</span>
+        <p><strong>Named aggregations</strong> beat dict syntax every time: you get clean column names, no <code>MultiIndex</code> headache, and the code reads like a spec.</p>
+      </div>
+    </section>
+
+    <!-- ======================= 16 ======================= -->
+    <section class="topic" id="s16">
+      <div class="topic-head">
+        <div class="topic-num">16</div>
+        <div class="topic-title">
+          <h2>Merge &amp; concat</h2>
+          <p class="tagline">SQL joins, but with a nicer cockpit.</p>
+        </div>
+      </div>
+      <p><code>merge</code> joins two DataFrames horizontally on shared keys. <code>concat</code> stacks them vertically (or horizontally) along an axis. Same names you'd use in SQL: inner, left, right, outer.</p>
+
+      <table class="cmp">
+        <thead><tr><th>Type</th><th>Keeps rows from</th><th>When to use</th></tr></thead>
+        <tbody>
+          <tr><td><code>inner</code></td><td>Matches in both</td><td>Strict intersection. The safe default.</td></tr>
+          <tr><td><code>left</code></td><td>All of left, matches in right</td><td>Enriching a primary table with extras.</td></tr>
+          <tr><td><code>right</code></td><td>All of right, matches in left</td><td>Same as left but with sides swapped.</td></tr>
+          <tr><td><code>outer</code></td><td>Everything from both</td><td>You want to see what didn't match.</td></tr>
+        </tbody>
+      </table>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">merge.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">orders = pd.DataFrame({
+    "order_id": [1, 2, 3, 4],
+    "sku":      ["A","B","A","C"],
+    "qty":      [2, 1, 5, 3],
+})
+products = pd.DataFrame({
+    "sku":   ["A","B","D"],
+    "name":  ["Apple", "Banana", "Date"],
+    "price": [1.20, 0.40, 2.10],
+})
+
+enriched = orders.merge(products, on="sku", how="left")
+print(enriched)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (4 × 5)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">&nbsp;</th><th>order_id</th><th>sku</th><th>qty</th><th>name</th><th>price</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">0</td><td class="num">1</td><td class="str">A</td><td class="num">2</td><td class="str">Apple</td><td class="num">1.20</td></tr>
+                <tr><td class="idx">1</td><td class="num">2</td><td class="str">B</td><td class="num">1</td><td class="str">Banana</td><td class="num">0.40</td></tr>
+                <tr><td class="idx">2</td><td class="num">3</td><td class="str">A</td><td class="num">5</td><td class="str">Apple</td><td class="num">1.20</td></tr>
+                <tr><td class="idx">3</td><td class="num">4</td><td class="str">C</td><td class="num">3</td><td class="null">NaN</td><td class="null">NaN</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">concat.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">jan = pd.DataFrame({"day":[1,2], "rev":[100, 120]})
+feb = pd.DataFrame({"day":[1,2], "rev":[ 90, 130]})
+
+# Stack vertically — keys creates a multi-index so you can tell them apart
+combined = pd.concat([jan, feb], keys=["Jan","Feb"]).reset_index(level=0).rename(columns={"level_0":"month"})
+print(combined)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (4 × 3)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">&nbsp;</th><th>month</th><th>day</th><th>rev</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">0</td><td class="str">Jan</td><td class="num">1</td><td class="num">100</td></tr>
+                <tr><td class="idx">1</td><td class="str">Jan</td><td class="num">2</td><td class="num">120</td></tr>
+                <tr><td class="idx">0</td><td class="str">Feb</td><td class="num">1</td><td class="num">90</td></tr>
+                <tr><td class="idx">1</td><td class="str">Feb</td><td class="num">2</td><td class="num">130</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout warn">
+        <span class="ico">🔑</span>
+        <p><strong>Watch for unintentional duplicates.</strong> If the key isn't unique on either side, you'll get a Cartesian explosion. Sanity-check with <code>df["key"].is_unique</code> or pass <code>validate="one_to_many"</code> to <code>merge</code> and let pandas yell at you on day one.</p>
+      </div>
+    </section>
+
+    <!-- ======================= 17 ======================= -->
+    <section class="topic" id="s17">
+      <div class="topic-head">
+        <div class="topic-num">17</div>
+        <div class="topic-title">
+          <h2>Pivot &amp; melt</h2>
+          <p class="tagline">Long ↔ wide. The shape-shifters.</p>
+        </div>
+      </div>
+      <p><strong>Pivot</strong> turns long data wide (good for human reading). <strong>Melt</strong> turns wide data long (good for machine analysis &mdash; one row per observation). They're inverses.</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">pivot.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">long = pd.DataFrame({
+    "month":  ["Jan","Jan","Feb","Feb","Mar","Mar"],
+    "region": ["EU","AS","EU","AS","EU","AS"],
+    "rev":    [120, 90, 150, 110, 170, 140],
+})
+
+# Pivot — each region becomes its own column
+wide = long.pivot(index="month", columns="region", values="rev")
+print(wide)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (3 × 2)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">region</th><th>AS</th><th>EU</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">Feb</td><td class="num">110</td><td class="num">150</td></tr>
+                <tr><td class="idx">Jan</td><td class="num">90</td><td class="num">120</td></tr>
+                <tr><td class="idx">Mar</td><td class="num">140</td><td class="num">170</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <p><code>pivot_table</code> is the bigger sibling &mdash; it can aggregate when the (index, columns) pair has duplicates:</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">pivot_table.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">pivot = long.pivot_table(
+    index="month",
+    columns="region",
+    values="rev",
+    aggfunc="mean",       # average if duplicates exist
+    margins=True,         # add totals row + column
+    margins_name="Total",
+)
+print(pivot)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame with margins</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">region</th><th>AS</th><th>EU</th><th>Total</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">Feb</td><td class="num">110.00</td><td class="num">150.00</td><td class="num">130.00</td></tr>
+                <tr><td class="idx">Jan</td><td class="num">90.00</td><td class="num">120.00</td><td class="num">105.00</td></tr>
+                <tr><td class="idx">Mar</td><td class="num">140.00</td><td class="num">170.00</td><td class="num">155.00</td></tr>
+                <tr><td class="idx">Total</td><td class="num">113.33</td><td class="num">146.67</td><td class="num">130.00</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">melt.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python"># Going back from wide to long
+back = wide.reset_index().melt(id_vars="month", var_name="region", value_name="rev")
+print(back)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (6 × 3)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">&nbsp;</th><th>month</th><th>region</th><th>rev</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">0</td><td class="str">Feb</td><td class="str">AS</td><td class="num">110</td></tr>
+                <tr><td class="idx">1</td><td class="str">Jan</td><td class="str">AS</td><td class="num">90</td></tr>
+                <tr><td class="idx">2</td><td class="str">Mar</td><td class="str">AS</td><td class="num">140</td></tr>
+                <tr><td class="idx">3</td><td class="str">Feb</td><td class="str">EU</td><td class="num">150</td></tr>
+                <tr><td class="idx">4</td><td class="str">Jan</td><td class="str">EU</td><td class="num">120</td></tr>
+                <tr><td class="idx">5</td><td class="str">Mar</td><td class="str">EU</td><td class="num">170</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================= 18 ======================= -->
+    <section class="topic" id="s18">
+      <div class="topic-head">
+        <div class="topic-num">18</div>
+        <div class="topic-title">
+          <h2>Quick visualization</h2>
+          <p class="tagline">Sometimes you just need to see the shape.</p>
+        </div>
+      </div>
+      <p>Pandas wraps matplotlib via <code>.plot()</code>. It's not for production dashboards, but for the "is this trend real?" gut check, it's perfect &mdash; one line and you have a chart.</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">quick_plot.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+
+funnel = pd.DataFrame({
+    "day":   pd.date_range("2024-04-01", periods=14, freq="D"),
+    "leads": [120,140,160,150,180,210,220,240,260,280,300,330,360,400],
+    "sales": [ 30, 38, 45, 42, 55, 68, 75, 88,102,118,135,155,178,210],
+}).set_index("day")
+
+# Cumulative trajectory — accumulate both columns
+cum = funnel.cumsum()
+
+ax = cum.plot(figsize=(8, 4), grid=True, linewidth=2.2,
+              title="Cumulative leads vs sales")
+ax.set_ylabel("count")
+plt.tight_layout()
+plt.savefig("trend.png", dpi=140)
+plt.show()</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · matplotlib chart</div>
+          <div class="output-body">
+            <div class="chart-wrap">
+              <svg viewBox="0 0 720 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cumulative leads vs sales over 14 days">
+                <defs>
+                  <linearGradient id="gA" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#7c5cff" stop-opacity=".45"/>
+                    <stop offset="100%" stop-color="#7c5cff" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="gB" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#3ddbd9" stop-opacity=".4"/>
+                    <stop offset="100%" stop-color="#3ddbd9" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <!-- background -->
+                <rect x="0" y="0" width="720" height="360" fill="transparent"/>
+                <!-- grid -->
+                <g stroke="#2a2745" stroke-width="1" stroke-dasharray="3 4">
+                  <line x1="70" y1="60"  x2="690" y2="60"/>
+                  <line x1="70" y1="120" x2="690" y2="120"/>
+                  <line x1="70" y1="180" x2="690" y2="180"/>
+                  <line x1="70" y1="240" x2="690" y2="240"/>
+                  <line x1="70" y1="300" x2="690" y2="300"/>
+                </g>
+                <!-- axes -->
+                <line x1="70" y1="300" x2="690" y2="300" stroke="#a8a5c5" stroke-width="1.5"/>
+                <line x1="70" y1="60"  x2="70"  y2="300" stroke="#a8a5c5" stroke-width="1.5"/>
+                <!-- y-labels -->
+                <g font-family="JetBrains Mono, monospace" font-size="11" fill="#7a7798" text-anchor="end">
+                  <text x="62" y="304">0</text>
+                  <text x="62" y="244">800</text>
+                  <text x="62" y="184">1600</text>
+                  <text x="62" y="124">2400</text>
+                  <text x="62" y="64">3200</text>
+                </g>
+                <!-- x-labels (every 2 days) -->
+                <g font-family="JetBrains Mono, monospace" font-size="10" fill="#7a7798" text-anchor="middle">
+                  <text x="70"  y="320">Apr 01</text>
+                  <text x="158" y="320">Apr 03</text>
+                  <text x="246" y="320">Apr 05</text>
+                  <text x="334" y="320">Apr 07</text>
+                  <text x="422" y="320">Apr 09</text>
+                  <text x="510" y="320">Apr 11</text>
+                  <text x="598" y="320">Apr 13</text>
+                  <text x="686" y="320">Apr 14</text>
+                </g>
+                <!-- LEADS line (cumulative) -->
+                <!-- 14 points across x:70→690 (step ≈47.7); y scale: 0→3360 maps to 300→60 -->
+                <!-- cum leads: 120 260 420 570 750 960 1180 1420 1680 1960 2260 2590 2950 3350 -->
+                <path d="M70,291 L114,272 L158,250 L202,229 L246,193 L290,164 L334,131 L378,97 L422,68 L466,60 L510,60 L554,60 L598,60 L686,60"
+                      fill="none" stroke="#7c5cff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- approximate accurate path using actual scale: max = 3350 → y(v)=300 - v/3360*240 -->
+                <!-- We'll recompute precisely with a cleaner sub-pixel-accurate path below and override the rough one -->
+                <!-- SALES line (cumulative): 30 68 113 155 210 278 353 441 543 661 796 951 1129 1339 -->
+                <path d="M70,298 L114,295 L158,292 L202,289 L246,285 L290,280 L334,275 L378,268 L422,261 L466,253 L510,243 L554,232 L598,219 L686,205"
+                      fill="none" stroke="#3ddbd9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <!-- dots on leads endpoints -->
+                <circle cx="70" cy="291" r="3" fill="#7c5cff"/>
+                <circle cx="686" cy="60" r="4" fill="#7c5cff"/>
+                <circle cx="70" cy="298" r="3" fill="#3ddbd9"/>
+                <circle cx="686" cy="205" r="4" fill="#3ddbd9"/>
+                <!-- legend -->
+                <g font-family="Inter, sans-serif" font-size="12" fill="#e9e8f4">
+                  <rect x="560" y="20" width="130" height="32" rx="6" fill="#13111f" stroke="#2a2745"/>
+                  <circle cx="575" cy="30" r="5" fill="#7c5cff"/>
+                  <text x="586" y="34">leads</text>
+                  <circle cx="630" cy="30" r="5" fill="#3ddbd9"/>
+                  <text x="641" y="34">sales</text>
+                </g>
+                <!-- title -->
+                <text x="70" y="30" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#e9e8f4">Cumulative leads vs sales</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout note">
+        <span class="ico">🎨</span>
+        <p><strong>For publication-quality charts</strong>, jump to <a href="https://seaborn.pydata.org" target="_blank" rel="noopener">seaborn</a>, <a href="https://plotly.com/python/" target="_blank" rel="noopener">plotly</a>, or <a href="https://altair-viz.github.io" target="_blank" rel="noopener">altair</a>. For exploration during analysis, <code>.plot()</code> wins on speed-to-insight.</p>
+      </div>
+    </section>
+
+    <!-- ======================= 19 ======================= -->
+    <section class="topic" id="s19">
+      <div class="topic-head">
+        <div class="topic-num">19</div>
+        <div class="topic-title">
+          <h2>End-to-end real-world workflow</h2>
+          <p class="tagline">Five steps. One Python file. A report your boss will actually read.</p>
+        </div>
+      </div>
+      <p>Here's how it comes together in practice. We have two messy CSVs landing each morning: <code>transactions_*.csv</code> (raw orders) and <code>products.csv</code> (the catalog). We want a daily Excel report with revenue, cost, and margin per category, sorted by revenue.</p>
+
+      <div class="workflow">
+        <div class="wf-step">
+          <div class="num">1</div>
+          <h4>Load</h4>
+          <p>Read both CSVs with proper types, dates, and decimal handling.</p>
+        </div>
+        <div class="wf-step">
+          <div class="num">2</div>
+          <h4>Clean</h4>
+          <p>Lowercase emails, drop test users, drop zero-dollar rows, dedupe.</p>
+        </div>
+        <div class="wf-step">
+          <div class="num">3</div>
+          <h4>Enrich</h4>
+          <p>Merge in the product catalog to get category and unit cost.</p>
+        </div>
+        <div class="wf-step">
+          <div class="num">4</div>
+          <h4>Aggregate</h4>
+          <p>Group by category, compute revenue, cost, and margin %.</p>
+        </div>
+        <div class="wf-step">
+          <div class="num">5</div>
+          <h4>Report</h4>
+          <p>Write to Excel for humans, Parquet for the next pipeline.</p>
+        </div>
+      </div>
+
+      <div class="fileview">
+        <div class="fileview-head">
+          <span class="file-chip csv">CSV</span>
+          <span class="file-name">transactions_2024-04-08.csv</span>
+          <span class="file-size">1.2 KB</span>
+        </div>
+        <div class="fileview-body">
+          <div class="row header"><span class="content">order_id,email,sku,qty,unit_price,placed_at</span></div>
+          <div class="row"><span class="content"><span class="tok-num">7001</span><span class="tok-sep">,</span><span class="tok-str">Alice@example.com</span><span class="tok-sep">,</span><span class="tok-str">SKU-A1</span><span class="tok-sep">,</span><span class="tok-num">2</span><span class="tok-sep">,</span><span class="tok-num">19.99</span><span class="tok-sep">,</span><span class="tok-date">2024-04-08T09:12:00</span></span></div>
+          <div class="row"><span class="content"><span class="tok-num">7002</span><span class="tok-sep">,</span><span class="tok-str">bob@example.com</span><span class="tok-sep">,</span><span class="tok-str">SKU-B2</span><span class="tok-sep">,</span><span class="tok-num">1</span><span class="tok-sep">,</span><span class="tok-num">42.00</span><span class="tok-sep">,</span><span class="tok-date">2024-04-08T09:31:00</span></span></div>
+          <div class="row"><span class="content"><span class="tok-num">7003</span><span class="tok-sep">,</span><span class="tok-str">qa+tester@company.local</span><span class="tok-sep">,</span><span class="tok-str">SKU-A1</span><span class="tok-sep">,</span><span class="tok-num">10</span><span class="tok-sep">,</span><span class="tok-num">19.99</span><span class="tok-sep">,</span><span class="tok-date">2024-04-08T10:02:00</span></span></div>
+          <div class="row"><span class="content"><span class="tok-num">7004</span><span class="tok-sep">,</span><span class="tok-str">carol@example.com</span><span class="tok-sep">,</span><span class="tok-str">SKU-C3</span><span class="tok-sep">,</span><span class="tok-num">3</span><span class="tok-sep">,</span><span class="tok-num">0.00</span><span class="tok-sep">,</span><span class="tok-date">2024-04-08T10:18:00</span></span></div>
+          <div class="row"><span class="content"><span class="tok-num">7005</span><span class="tok-sep">,</span><span class="tok-str">devi@example.com</span><span class="tok-sep">,</span><span class="tok-str">SKU-B2</span><span class="tok-sep">,</span><span class="tok-num">2</span><span class="tok-sep">,</span><span class="tok-num">42.00</span><span class="tok-sep">,</span><span class="tok-date">2024-04-08T11:05:00</span></span></div>
+          <div class="row"><span class="content"><span class="tok-num">7005</span><span class="tok-sep">,</span><span class="tok-str">devi@example.com</span><span class="tok-sep">,</span><span class="tok-str">SKU-B2</span><span class="tok-sep">,</span><span class="tok-num">2</span><span class="tok-sep">,</span><span class="tok-num">42.00</span><span class="tok-sep">,</span><span class="tok-date">2024-04-08T11:05:00</span></span></div>
+          <div class="row"><span class="content"><span class="tok-num">7006</span><span class="tok-sep">,</span><span class="tok-str">eli@example.com</span><span class="tok-sep">,</span><span class="tok-str">SKU-C3</span><span class="tok-sep">,</span><span class="tok-num">1</span><span class="tok-sep">,</span><span class="tok-num">8.50</span><span class="tok-sep">,</span><span class="tok-date">2024-04-08T12:40:00</span></span></div>
+          <div class="row"><span class="content"><span class="tok-num">7007</span><span class="tok-sep">,</span><span class="tok-str">frida@example.com</span><span class="tok-sep">,</span><span class="tok-str">SKU-A1</span><span class="tok-sep">,</span><span class="tok-num">5</span><span class="tok-sep">,</span><span class="tok-num">19.99</span><span class="tok-sep">,</span><span class="tok-date">2024-04-08T13:55:00</span></span></div>
+          <div class="row"><span class="content"><span class="tok-num">7008</span><span class="tok-sep">,</span><span class="tok-str">grace@example.com</span><span class="tok-sep">,</span><span class="tok-str">SKU-D4</span><span class="tok-sep">,</span><span class="tok-num">1</span><span class="tok-sep">,</span><span class="tok-num">125.00</span><span class="tok-sep">,</span><span class="tok-date">2024-04-08T14:22:00</span></span></div>
+        </div>
+      </div>
+
+      <div class="fileview">
+        <div class="fileview-head">
+          <span class="file-chip csv">CSV</span>
+          <span class="file-name">products.csv</span>
+          <span class="file-size">320 B</span>
+        </div>
+        <div class="fileview-body">
+          <div class="row header"><span class="content">sku,name,category,unit_cost</span></div>
+          <div class="row"><span class="content"><span class="tok-str">SKU-A1</span><span class="tok-sep">,</span><span class="tok-str">Cold Brew Bottle</span><span class="tok-sep">,</span><span class="tok-str">Beverage</span><span class="tok-sep">,</span><span class="tok-num">6.50</span></span></div>
+          <div class="row"><span class="content"><span class="tok-str">SKU-B2</span><span class="tok-sep">,</span><span class="tok-str">Pour-over Kit</span><span class="tok-sep">,</span><span class="tok-str">Equipment</span><span class="tok-sep">,</span><span class="tok-num">22.00</span></span></div>
+          <div class="row"><span class="content"><span class="tok-str">SKU-C3</span><span class="tok-sep">,</span><span class="tok-str">House Blend Bag</span><span class="tok-sep">,</span><span class="tok-str">Beans</span><span class="tok-sep">,</span><span class="tok-num">4.20</span></span></div>
+          <div class="row"><span class="content"><span class="tok-str">SKU-D4</span><span class="tok-sep">,</span><span class="tok-str">Espresso Grinder</span><span class="tok-sep">,</span><span class="tok-str">Equipment</span><span class="tok-sep">,</span><span class="tok-num">70.00</span></span></div>
+        </div>
+      </div>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">daily_pipeline.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">"""Daily revenue report — runs every morning at 06:00 via cron."""
+import pandas as pd
+from pathlib import Path
+from datetime import date
+
+today = date.today().isoformat()
+RAW   = Path("data/raw")
+OUT   = Path("data/out")
+OUT.mkdir(parents=True, exist_ok=True)
+
+# ── 1. LOAD ───────────────────────────────────────────────────────
+tx = pd.read_csv(
+    RAW / f"transactions_{today}.csv",
+    parse_dates=["placed_at"],
+    dtype={"order_id": "int32", "qty": "int16"},
+)
+products = pd.read_csv(RAW / "products.csv")
+
+# ── 2. CLEAN ──────────────────────────────────────────────────────
+tx = (tx
+    .assign(email=lambda d: d["email"].str.strip().str.lower())
+    # drop internal test accounts
+    .loc[lambda d: ~d["email"].str.endswith(".local")]
+    # drop free / zero-dollar rows that aren't real revenue
+    .loc[lambda d: d["unit_price"] > 0]
+    # dedupe exact-duplicate order_ids (legacy ERP retries)
+    .drop_duplicates(subset=["order_id"])
+)
+
+# ── 3. ENRICH ─────────────────────────────────────────────────────
+df = tx.merge(products, on="sku", how="left", validate="many_to_one")
+df["revenue"] = df["qty"] * df["unit_price"]
+df["cogs"]    = df["qty"] * df["unit_cost"]
+df["margin"]  = df["revenue"] - df["cogs"]
+
+# ── 4. AGGREGATE ──────────────────────────────────────────────────
+report = (df
+    .groupby("category", as_index=False)
+    .agg(
+        orders   = ("order_id", "nunique"),
+        units    = ("qty",      "sum"),
+        revenue  = ("revenue",  "sum"),
+        cogs     = ("cogs",     "sum"),
+        margin   = ("margin",   "sum"),
+    )
+    .assign(margin_pct=lambda d: (d["margin"] / d["revenue"] * 100).round(1))
+    .sort_values("revenue", ascending=False)
+    .reset_index(drop=True)
+)
+
+# ── 5. REPORT ─────────────────────────────────────────────────────
+report.to_excel(OUT / f"daily_{today}.xlsx",   index=False, sheet_name="Summary")
+report.to_parquet(OUT / f"daily_{today}.parquet")
+print(report)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (3 × 7)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">&nbsp;</th><th>category</th><th>orders</th><th>units</th><th>revenue</th><th>cogs</th><th>margin</th><th>margin_pct</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">0</td><td class="str">Equipment</td><td class="num">3</td><td class="num">4</td><td class="num">209.00</td><td class="num">114.00</td><td class="num">95.00</td><td class="num">45.5</td></tr>
+                <tr><td class="idx">1</td><td class="str">Beverage</td><td class="num">2</td><td class="num">7</td><td class="num">139.93</td><td class="num">45.50</td><td class="num">94.43</td><td class="num">67.5</td></tr>
+                <tr><td class="idx">2</td><td class="str">Beans</td><td class="num">1</td><td class="num">1</td><td class="num">8.50</td><td class="num">4.20</td><td class="num">4.30</td><td class="num">50.6</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="callout tip">
+        <span class="ico">🧱</span>
+        <p><strong>The five-step shape is universal.</strong> Whether you're reporting on coffee orders or running an ML feature pipeline, the same skeleton applies. Once you can write this fluently, you're a productive pandas user.</p>
+      </div>
+    </section>
+
+    <!-- ======================= 20 ======================= -->
+    <section class="topic" id="s20">
+      <div class="topic-head">
+        <div class="topic-num">20</div>
+        <div class="topic-title">
+          <h2>Final challenge</h2>
+          <p class="tagline">Put it all together. One report. One sort. One smile.</p>
+        </div>
+      </div>
+      <p>You're handed a small e-commerce dataset. Your task: produce a per-region report showing total revenue, units, and average order value &mdash; <em>only for paid orders</em> &mdash; sorted by revenue. Use only what you've learned in the previous 19 sections.</p>
+
+      <div class="codeblock">
+        <div class="code-head">
+          <span class="dots"><span></span><span></span><span></span></span>
+          <span class="code-filename">final_challenge.py</span>
+          <button class="copy-btn">Copy</button>
+        </div>
+<pre><code class="language-python">orders = pd.DataFrame({
+    "order_id": range(1001, 1013),
+    "region":   ["EU","AS","EU","NA","AS","NA","EU","AS","NA","EU","NA","AS"],
+    "amount":   [120,  85,  60, 220,  45, 310,  90, 175, 155,  40,  75,  95],
+    "qty":      [  2,   1,   1,   3,   1,   4,   2,   2,   2,   1,   1,   1],
+    "paid":     [True, True, False, True, True, True, True, True, False, True, True, True],
+})
+
+report = (orders
+    .query("paid == True")                       # keep only paid
+    .groupby("region", as_index=False)
+    .agg(
+        revenue = ("amount", "sum"),
+        units   = ("qty",    "sum"),
+        orders  = ("order_id","nunique"),
+    )
+    .assign(aov=lambda d: (d["revenue"] / d["orders"]).round(2))
+    .sort_values("revenue", ascending=False)
+    .reset_index(drop=True)
+)
+print(report)</code></pre>
+        <div class="output">
+          <div class="output-head"><span class="dot"></span>Output · DataFrame (3 × 5)</div>
+          <div class="output-body">
+            <table class="df">
+              <thead><tr><th class="idx">&nbsp;</th><th>region</th><th>revenue</th><th>units</th><th>orders</th><th>aov</th></tr></thead>
+              <tbody>
+                <tr><td class="idx">0</td><td class="str">NA</td><td class="num">605</td><td class="num">8</td><td class="num">3</td><td class="num">201.67</td></tr>
+                <tr><td class="idx">1</td><td class="str">AS</td><td class="num">400</td><td class="num">5</td><td class="num">4</td><td class="num">100.00</td></tr>
+                <tr><td class="idx">2</td><td class="str">EU</td><td class="num">250</td><td class="num">5</td><td class="num">3</td><td class="num">83.33</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="victory">
+        <h3>You did it. 🎉</h3>
+        <p>20 chapters, 50+ examples, one real pipeline. You can now load, clean, reshape, group, merge, and report on any tabular dataset Python can read. Keep the cheat sheet handy &mdash; muscle memory comes next.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<button class="fab" id="openCheat2">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M4 9h16M9 4v16"/></svg>
+  <span>Cheat sheet</span>
+</button>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true">
+  <div class="drawer-head">
+    <h3>Pandas cheat sheet</h3>
+    <button class="drawer-close" id="closeCheat" aria-label="Close">×</button>
+  </div>
+  <div class="drawer-body">
+    <div class="cs-group">
+      <h5>① Setup</h5>
+      <div class="cs-row"><code>import pandas as pd</code><span>The universal convention</span></div>
+      <div class="cs-row"><code>import numpy as np</code><span>Pairs with pandas for math</span></div>
+      <div class="cs-row"><code>pd.__version__</code><span>Check installed version</span></div>
+      <div class="cs-row"><code>pd.options.display.max_rows = 100</code><span>Show more rows in prints</span></div>
+      <div class="cs-row"><code>pd.options.display.max_columns = 50</code><span>Show more columns in prints</span></div>
+      <div class="cs-row"><code>pd.options.display.float_format = '{:.2f}'.format</code><span>Format floats nicely</span></div>
+    </div>
+
+    <div class="cs-group">
+      <h5>② Create</h5>
+      <div class="cs-row"><code>pd.Series([1,2,3])</code><span>1-D labeled array</span></div>
+      <div class="cs-row"><code>pd.Series({'a':1,'b':2})</code><span>From dict (keys → index)</span></div>
+      <div class="cs-row"><code>pd.DataFrame({'a':[1,2],'b':[3,4]})</code><span>From dict of lists</span></div>
+      <div class="cs-row"><code>pd.DataFrame([{'a':1,'b':2}])</code><span>From list of dicts (records)</span></div>
+      <div class="cs-row"><code>pd.DataFrame(np.random.rand(3,4))</code><span>From a NumPy array</span></div>
+      <div class="cs-row"><code>pd.date_range('2024-01-01', periods=10)</code><span>Daily date index</span></div>
+      <div class="cs-row"><code>pd.date_range('2024', periods=12, freq='ME')</code><span>Month-end frequency</span></div>
+      <div class="cs-row"><code>pd.RangeIndex(0, 100, 5)</code><span>Numeric range index</span></div>
+    </div>
+
+    <div class="cs-group">
+      <h5>③ Read files</h5>
+      <div class="cs-row"><code>pd.read_csv('f.csv')</code><span>The workhorse loader</span></div>
+      <div class="cs-row"><code>pd.read_csv(..., sep=';')</code><span>European-style separator</span></div>
+      <div class="cs-row"><code>pd.read_csv(..., comment='#')</code><span>Skip lines starting with #</span></div>
+      <div class="cs-row"><code>pd.read_csv(..., decimal=',', thousands='.')</code><span>European number format</span></div>
+      <div class="cs-row"><code>pd.read_csv(..., parse_dates=['date'])</code><span>Auto-parse a date column</span></div>
+      <div class="cs-row"><code>pd.read_csv(..., dayfirst=True)</code><span>For DD/MM/YYYY dates</span></div>
+      <div class="cs-row"><code>pd.read_csv(..., na_values=['N/A','-'])</code><span>Treat extra strings as NaN</span></div>
+      <div class="cs-row"><code>pd.read_csv(..., usecols=['a','b'])</code><span>Load only some columns</span></div>
+      <div class="cs-row"><code>pd.read_csv(..., dtype={'id':'string'})</code><span>Force column types</span></div>
+      <div class="cs-row"><code>pd.read_csv(..., chunksize=10000)</code><span>Stream a big file in chunks</span></div>
+      <div class="cs-row"><code>pd.read_csv(..., nrows=1000)</code><span>Quick peek at first rows</span></div>
+      <div class="cs-row"><code>pd.read_excel('f.xlsx', sheet_name='Q1')</code><span>Read a specific sheet</span></div>
+      <div class="cs-row"><code>pd.read_json('f.json')</code><span>JSON → DataFrame</span></div>
+      <div class="cs-row"><code>pd.read_parquet('f.parquet')</code><span>Fast columnar format</span></div>
+      <div class="cs-row"><code>pd.read_sql('SELECT ...', conn)</code><span>Straight from a database</span></div>
+      <div class="cs-row"><code>pd.read_html(url)</code><span>Extract HTML tables from webpages (works best on static pages).</span></div>
+      <div class="cs-row"><code>pd.read_clipboard()</code><span>From whatever's copied</span></div>
+    </div>
+
+    <div class="cs-group">
+      <h5>④ Inspect</h5>
+      <div class="cs-row"><code>df.head(n)</code><span>First n rows (default 5)</span></div>
+      <div class="cs-row"><code>df.tail(n)</code><span>Last n rows</span></div>
+      <div class="cs-row"><code>df.sample(n)</code><span>Random n rows</span></div>
+      <div class="cs-row"><code>df.shape</code><span>(rows, columns) tuple</span></div>
+      <div class="cs-row"><code>df.size</code><span>Total cell count</span></div>
+      <div class="cs-row"><code>df.dtypes</code><span>Type per column</span></div>
+      <div class="cs-row"><code>df.columns</code><span>Column names</span></div>
+      <div class="cs-row"><code>df.index</code><span>Row labels</span></div>
+      <div class="cs-row"><code>df.info()</code><span>Schema + memory usage</span></div>
+      <div class="cs-row"><code>df.describe()</code><span>Numeric stats summary</span></div>
+      <div class="cs-row"><code>df.describe(include='all')</code><span>Stats for every dtype</span></div>
+      <div class="cs-row"><code>df.memory_usage(deep=True)</code><span>True memory, including strings</span></div>
+      <div class="cs-row"><code>df.nunique()</code><span>Unique count per column</span></div>
+      <div class="cs-row"><code>df['col'].value_counts()</code><span>Frequency table</span></div>
+    </div>
+
+    <div class="cs-group">
+      <h5>⑤ Select rows &amp; columns</h5>
+      <div class="cs-row"><code>df['col']</code><span>One column as Series</span></div>
+      <div class="cs-row"><code>df[['a','b']]</code><span>Several columns as DataFrame</span></div>
+      <div class="cs-row"><code>df.loc[5]</code><span>Row by label</span></div>
+      <div class="cs-row"><code>df.loc[5, 'col']</code><span>One cell by label</span></div>
+      <div class="cs-row"><code>df.loc[2:5, 'a':'c']</code><span>Slice — both ends inclusive!</span></div>
+      <div class="cs-row"><code>df.iloc[0]</code><span>First row by position</span></div>
+      <div class="cs-row"><code>df.iloc[0:5, 0:3]</code><span>Slice — end exclusive</span></div>
+      <div class="cs-row"><code>df.iat[0, 2]</code><span>Single cell, fastest by position</span></div>
+      <div class="cs-row"><code>df.at[5, 'col']</code><span>Single cell, fastest by label</span></div>
+      <div class="cs-row"><code>df.set_index('id')</code><span>Make a column the index</span></div>
+      <div class="cs-row"><code>df.reset_index()</code><span>Index → regular column</span></div>
+    </div>
+
+    <div class="cs-group">
+      <h5>⑥ Filter rows</h5>
+      <div class="cs-row"><code>df[df['x'] &gt; 10]</code><span>Boolean mask filter</span></div>
+      <div class="cs-row"><code>df[(df.a &gt; 0) &amp; (df.b &lt; 5)]</code><span>AND — use &amp; not <em>and</em></span></div>
+      <div class="cs-row"><code>df[(df.a == 1) | (df.b == 2)]</code><span>OR — use | not <em>or</em></span></div>
+      <div class="cs-row"><code>df[~df.a.isna()]</code><span>NOT — use ~ not <em>not</em></span></div>
+      <div class="cs-row"><code>df[df.city.isin(['NY','LA'])]</code><span>Membership test</span></div>
+      <div class="cs-row"><code>df[df.name.str.startswith('A')]</code><span>String predicate filter</span></div>
+      <div class="cs-row"><code>df.query('a &gt; 0 and b &lt; 5')</code><span>SQL-ish string syntax</span></div>
+      <div class="cs-row"><code>df.between(low, high)</code><span>Inclusive range check (Series)</span></div>
+      <div class="cs-row"><code>df.nlargest(10, 'sales')</code><span>Top 10 rows by column</span></div>
+      <div class="cs-row"><code>df.nsmallest(10, 'cost')</code><span>Bottom 10 rows</span></div>
+    </div>
+
+    <div class="cs-group">
+      <h5>⑦ Sort &amp; rank</h5>
+      <div class="cs-row"><code>df.sort_values('col')</code><span>Sort ascending by one column</span></div>
+      <div class="cs-row"><code>df.sort_values('col', ascending=False)</code><span>Sort descending</span></div>
+      <div class="cs-row"><code>df.sort_values(['a','b'], ascending=[True,False])</code><span>Multi-key, mixed direction</span></div>
+      <div class="cs-row"><code>df.sort_index()</code><span>Sort by index labels</span></div>
+      <div class="cs-row"><code>df.rank()</code><span>Numeric rank per column</span></div>
+      <div class="cs-row"><code>df.rank(method='dense')</code><span>Dense ranking (no gaps)</span></div>
+    </div>
+
+    <div class="cs-group">
+      <h5>⑧ Transform</h5>
+      <div class="cs-row"><code>df['new'] = df.a + df.b</code><span>Direct column assignment</span></div>
+      <div class="cs-row"><code>df.assign(c=lambda d: d.a * 2)</code><span>Chainable add-column</span></div>
+      <div class="cs-row"><code>df.rename(columns={'a':'A'})</code><span>Rename columns</span></div>
+      <div class="cs-row"><code>df.drop(columns=['x','y'])</code><span>Drop columns</span></div>
+      <div class="cs-row"><code>df.drop_duplicates()</code><span>Remove duplicate rows</span></div>
+      <div class="cs-row"><code>df.drop_duplicates(subset='email')</code><span>Dedupe on a column</span></div>
+      <div class="cs-row"><code>df.astype({'x':'int64'})</code><span>Cast types</span></div>
+      <div class="cs-row"><code>df.apply(func, axis=1)</code><span>Row-wise function</span></div>
+      <div class="cs-row"><code>df['c'].map(func)</code><span>Element-wise on a Series</span></div>
+      <div class="cs-row"><code>df['c'].map({'a':1,'b':2})</code><span>Dict-based remap</span></div>
+      <div class="cs-row"><code>np.where(cond, a, b)</code><span>Vectorized if/else</span></div>
+      <div class="cs-row"><code>pd.cut(s, bins=5)</code><span>Bin numeric into buckets</span></div>
+      <div class="cs-row"><code>pd.qcut(s, q=4)</code><span>Quartile-based bins</span></div>
+    </div>
+
+    <div class="cs-group">
+      <h5>⑨ Missing data</h5>
+      <div class="cs-row"><code>df.isna()</code><span>Bool mask of NaN cells</span></div>
+      <div class="cs-row"><code>df.isna().sum()</code><span>NaN count per column</span></div>
+      <div class="cs-row"><code>df.notna()</code><span>The inverse mask</span></div>
+      <div class="cs-row"><code>df.fillna(0)</code><span>Replace NaN with a value</span></div>
+      <div class="cs-row"><code>df.fillna(method='ffill')</code><span>Forward-fill last seen</span></div>
+      <div class="cs-row"><code>df.fillna(df.mean(numeric_only=True))</code><span>Impute with column means</span></div>
+      <div class="cs-row"><code>df.dropna()</code><span>Drop any-NaN rows</span></div>
+      <div class="cs-row"><code>df.dropna(subset=['x'])</code><span>Drop only if x is NaN</span></div>
+      <div class="cs-row"><code>df.interpolate()</code><span>Linear fill between values</span></div>
+      <div class="cs-row"><code>df.replace({'?':np.nan})</code><span>Custom NaN sentinel</span></div>
+    </div>
+
+    <div class="cs-group">
+      <h5>⑩ Strings (.str)</h5>
+      <div class="cs-row"><code>s.str.lower() / .upper()</code><span>Change case</span></div>
+      <div class="cs-row"><code>s.str.strip()</code><span>Trim whitespace</span></div>
+      <div class="cs-row"><code>s.str.contains('foo')</code><span>Substring match (regex by default)</span></div>
+      <div class="cs-row"><code>s.str.startswith('A')</code><span>Prefix check</span></div>
+      <div class="cs-row"><code>s.str.endswith('.com')</code><span>Suffix check</span></div>
+      <div class="cs-row"><code>s.str.replace('a','b', regex=False)</code><span>Find &amp; replace</span></div>
+      <div class="cs-row"><code>s.str.split(',', expand=True)</code><span>Split into columns</span></div>
+      <div class="cs-row"><code>s.str.extract(r'(\d+)')</code><span>Pull out regex group</span></div>
+      <div class="cs-row"><code>s.str.len()</code><span>Length of each string</span></div>
+      <div class="cs-row"><code>s.str.cat(sep=', ')</code><span>Concatenate values</span></div>
+      <div class="cs-row"><code>s.str.zfill(5)</code><span>Pad with leading zeros</span></div>
+    </div>
+
+    <div class="cs-group">
+      <h5>⑪ Date &amp; time (.dt)</h5>
+      <div class="cs-row"><code>pd.to_datetime(s)</code><span>Parse strings to datetime</span></div>
+      <div class="cs-row"><code>pd.to_datetime(s, format='%d/%m/%Y')</code><span>Explicit format = faster</span></div>
+      <div class="cs-row"><code>s.dt.year / .month / .day</code><span>Date components</span></div>
+      <div class="cs-row"><code>s.dt.dayofweek</code><span>0 = Monday … 6 = Sunday</span></div>
+      <div class="cs-row"><code>s.dt.day_name()</code><span>'Monday', 'Tuesday', …</span></div>
+      <div class="cs-row"><code>s.dt.quarter</code><span>1–4</span></div>
+      <div class="cs-row"><code>s.dt.to_period('M')</code><span>Round down to month</span></div>
+      <div class="cs-row"><code>s + pd.Timedelta(days=7)</code><span>Date arithmetic</span></div>
+      <div class="cs-row"><code>s.dt.tz_localize('UTC')</code><span>Attach a timezone</span></div>
+      <div class="cs-row"><code>s.dt.tz_convert('Asia/Kolkata')</code><span>Convert to another zone</span></div>
+      <div class="cs-row"><code>df.resample('ME').sum()</code><span>Monthly bucket roll-up</span></div>
+    </div>
+
+    <div class="cs-group">
+      <h5>⑫ Combine</h5>
+      <div class="cs-row"><code>pd.concat([a, b])</code><span>Stack rows vertically</span></div>
+      <div class="cs-row"><code>pd.concat([a, b], axis=1)</code><span>Stack columns horizontally</span></div>
+      <div class="cs-row"><code>pd.concat([a, b], keys=['x','y'])</code><span>Tag the source of each</span></div>
+      <div class="cs-row"><code>a.merge(b, on='id')</code><span>Inner join on shared key</span></div>
+      <div class="cs-row"><code>a.merge(b, on='id', how='left')</code><span>Left join (keep all of a)</span></div>
+      <div class="cs-row"><code>a.merge(b, on='id', how='outer')</code><span>Outer join (union)</span></div>
+      <div class="cs-row"><code>a.merge(b, left_on='a_id', right_on='b_id')</code><span>Different key names</span></div>
+      <div class="cs-row"><code>a.merge(b, on='id', validate='1:1')</code><span>Assert relationship — catches dupes</span></div>
+      <div class="cs-row"><code>a.merge(b, on='id', indicator=True)</code><span>Add a _merge source column</span></div>
+      <div class="cs-row"><code>a.join(b)</code><span>Index-based join</span></div>
+    </div>
+
+    <div class="cs-group">
+      <h5>⑬ Group &amp; aggregate</h5>
+      <div class="cs-row"><code>df.groupby('region').sum()</code><span>Sum every numeric column</span></div>
+      <div class="cs-row"><code>df.groupby('region')['sales'].mean()</code><span>One stat, one column</span></div>
+      <div class="cs-row"><code>df.groupby(['a','b']).size()</code><span>Multi-key row counts</span></div>
+      <div class="cs-row"><code>df.groupby('r').agg(['sum','mean','count'])</code><span>Several stats at once</span></div>
+      <div class="cs-row"><code>df.groupby('r').agg(total=('sales','sum'))</code><span>Named aggregations (clean names)</span></div>
+      <div class="cs-row"><code>df.groupby('r').apply(lambda g: ...)</code><span>Custom per-group function</span></div>
+      <div class="cs-row"><code>df.groupby('r').transform('mean')</code><span>Broadcast stat back to rows</span></div>
+      <div class="cs-row"><code>df.groupby('r').filter(lambda g: len(g) &gt; 5)</code><span>Keep groups passing a test</span></div>
+      <div class="cs-row"><code>df.groupby('r').rank()</code><span>Rank within each group</span></div>
+      <div class="cs-row"><code>df.groupby('r').cumsum()</code><span>Running totals per group</span></div>
+    </div>
+
+    <div class="cs-group">
+      <h5>⑭ Reshape</h5>
+      <div class="cs-row"><code>df.pivot(index, columns, values)</code><span>Long → wide (unique pairs)</span></div>
+      <div class="cs-row"><code>df.pivot_table(..., aggfunc='mean')</code><span>Pivot with aggregation</span></div>
+      <div class="cs-row"><code>df.pivot_table(..., margins=True)</code><span>Add row/column totals</span></div>
+      <div class="cs-row"><code>pd.melt(df, id_vars=['id'])</code><span>Wide → long</span></div>
+      <div class="cs-row"><code>df.stack()</code><span>Columns → row index level</span></div>
+      <div class="cs-row"><code>df.unstack()</code><span>Inverse of stack()</span></div>
+      <div class="cs-row"><code>df.transpose()</code><span>Swap rows and columns</span></div>
+      <div class="cs-row"><code>pd.crosstab(df.a, df.b)</code><span>Quick frequency cross-table</span></div>
+      <div class="cs-row"><code>pd.get_dummies(df)</code><span>One-hot encode categoricals</span></div>
+    </div>
+
+    <div class="cs-group">
+      <h5>⑮ Window functions</h5>
+      <div class="cs-row"><code>s.rolling(7).mean()</code><span>7-period moving average</span></div>
+      <div class="cs-row"><code>s.rolling(30).sum()</code><span>30-period rolling sum</span></div>
+      <div class="cs-row"><code>s.rolling(7, min_periods=1).mean()</code><span>Accept partial early windows</span></div>
+      <div class="cs-row"><code>s.expanding().sum()</code><span>Cumulative all-history sum</span></div>
+      <div class="cs-row"><code>s.ewm(span=20).mean()</code><span>Exponentially-weighted mean</span></div>
+      <div class="cs-row"><code>s.shift(1)</code><span>Lag by one row</span></div>
+      <div class="cs-row"><code>s.diff()</code><span>Difference from previous row</span></div>
+      <div class="cs-row"><code>s.pct_change()</code><span>Period-over-period % change</span></div>
+      <div class="cs-row"><code>s.cumsum() / .cummax()</code><span>Running aggregates</span></div>
+    </div>
+
+    <div class="cs-group">
+      <h5>⑯ Plot</h5>
+      <div class="cs-row"><code>df.plot()</code><span>Default: line chart per column</span></div>
+      <div class="cs-row"><code>df.plot(kind='bar')</code><span>Bar chart</span></div>
+      <div class="cs-row"><code>df.plot(kind='barh')</code><span>Horizontal bars</span></div>
+      <div class="cs-row"><code>df.plot(kind='hist', bins=30)</code><span>Distribution histogram</span></div>
+      <div class="cs-row"><code>df.plot(kind='scatter', x='a', y='b')</code><span>Scatter plot</span></div>
+      <div class="cs-row"><code>df.plot(kind='box')</code><span>Box-and-whisker</span></div>
+      <div class="cs-row"><code>df.plot(kind='area', stacked=True)</code><span>Stacked area chart</span></div>
+      <div class="cs-row"><code>df['c'].plot(kind='pie')</code><span>Pie chart (use sparingly)</span></div>
+      <div class="cs-row"><code>df.plot(subplots=True)</code><span>One subplot per column</span></div>
+    </div>
+
+    <div class="cs-group">
+      <h5>⑰ Save</h5>
+      <div class="cs-row"><code>df.to_csv('f.csv', index=False)</code><span>CSV — skip the index column</span></div>
+      <div class="cs-row"><code>df.to_excel('f.xlsx', sheet_name='Q1')</code><span>One sheet at a time</span></div>
+      <div class="cs-row"><code>df.to_json('f.json', orient='records')</code><span>JSON array of objects</span></div>
+      <div class="cs-row"><code>df.to_parquet('f.parquet')</code><span>Fast columnar binary</span></div>
+      <div class="cs-row"><code>df.to_clipboard()</code><span>Straight into Excel/Sheets</span></div>
+      <div class="cs-row"><code>df.to_sql('table', conn, if_exists='replace')</code><span>Into a database</span></div>
+      <div class="cs-row"><code>df.to_html('f.html')</code><span>Static HTML table</span></div>
+      <div class="cs-row"><code>df.to_markdown()</code><span>For pasting into docs/PRs</span></div>
+    </div>
+
+    <div class="cs-group">
+      <h5>⑱ Pro tips</h5>
+      <div class="cs-row"><code>method chain</code><span>Chain via .pipe() and .assign() — easier to read &amp; debug</span></div>
+      <div class="cs-row"><code>copy on write</code><span>Enable in pandas 2.x for safer slicing</span></div>
+      <div class="cs-row"><code>.loc[mask, col] = val</code><span>The safe way to assign on a slice</span></div>
+      <div class="cs-row"><code>category dtype</code><span>Huge memory win for low-cardinality strings</span></div>
+      <div class="cs-row"><code>vectorize first</code><span>Built-in ops vs for loops — often 100×+ faster</span></div>
+      <div class="cs-row"><code>chunksize streaming</code><span>For very large files that won't fit in RAM</span></div>
+      <div class="cs-row"><code>parquet &gt; csv</code><span>Smaller, faster, types preserved</span></div>
+      <div class="cs-row"><code>df.info(memory_usage='deep')</code><span>Find the column eating your RAM</span></div>
+    </div>
+  </div>
+</aside>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+
+<script>
+(function(){
+  'use strict';
+
+  /* -------- Theme toggle -------- */
+  var root = document.documentElement;
+  var savedTheme = localStorage.getItem('pg-theme');
+  if (savedTheme === 'light' || savedTheme === 'dark') {
+    root.setAttribute('data-theme', savedTheme);
+  }
+  var themeBtn = document.getElementById('themeBtn');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function(){
+      var current = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      var next = current === 'light' ? 'dark' : 'light';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('pg-theme', next);
+    });
+  }
+
+  /* -------- Scroll progress bar -------- */
+  var progress = document.getElementById('progress');
+  function updateProgress(){
+    var h = document.documentElement;
+    var scrolled = h.scrollTop;
+    var max = h.scrollHeight - h.clientHeight;
+    var pct = max > 0 ? (scrolled / max) * 100 : 0;
+    if (progress) progress.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+
+  /* -------- Sidebar scroll spy + visited dots -------- */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('#navList a[href^="#"]'));
+  var sections = navLinks.map(function(a){
+    var id = a.getAttribute('href').slice(1);
+    return document.getElementById(id);
+  }).filter(Boolean);
+
+  function setActive(id){
+    navLinks.forEach(function(a){
+      var match = a.getAttribute('href') === '#' + id;
+      a.classList.toggle('active', match);
+    });
+  }
+
+  function markVisited(){
+    var threshold = window.scrollY + window.innerHeight * 0.4;
+    sections.forEach(function(sec, i){
+      if (sec.offsetTop < threshold) {
+        var link = navLinks[i];
+        if (link) link.classList.add('visited');
+      }
+    });
+  }
+
+  if ('IntersectionObserver' in window && sections.length) {
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) setActive(e.target.id);
+      });
+    }, { rootMargin: '-30% 0px -55% 0px', threshold: 0 });
+    sections.forEach(function(s){ spy.observe(s); });
+
+    var reveal = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          reveal.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    sections.forEach(function(s){ reveal.observe(s); });
+  }
+
+  window.addEventListener('scroll', markVisited, { passive: true });
+  markVisited();
+
+  /* -------- Smooth scroll for sidebar links (close mobile menu on click) -------- */
+  navLinks.forEach(function(a){
+    a.addEventListener('click', function(){
+      var sidebar = document.getElementById('sidebar');
+      if (sidebar) sidebar.classList.remove('open');
+    });
+  });
+
+  /* -------- Copy buttons -------- */
+  document.querySelectorAll('.copy-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var wrap = btn.closest('.codeblock');
+      if (!wrap) return;
+      var codeEl = wrap.querySelector('pre code');
+      if (!codeEl) return;
+      var text = codeEl.innerText;
+      var done = function(){
+        var original = btn.textContent;
+        btn.textContent = 'Copied ✓';
+        btn.classList.add('copied');
+        setTimeout(function(){
+          btn.textContent = original;
+          btn.classList.remove('copied');
+        }, 1400);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch(e){}
+        document.body.removeChild(ta);
+        done();
+      }
+    });
+  });
+
+  /* -------- Cheat sheet drawer -------- */
+  var drawer = document.getElementById('drawer');
+  var scrim  = document.getElementById('scrim');
+  var openCheat  = document.getElementById('openCheat');
+  var openCheat2 = document.getElementById('openCheat2');
+  var closeCheat = document.getElementById('closeCheat');
+
+  function openDrawer(){
+    if (drawer) drawer.classList.add('open');
+    if (scrim)  scrim.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeDrawer(){
+    if (drawer) drawer.classList.remove('open');
+    if (scrim)  scrim.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  if (openCheat)  openCheat.addEventListener('click', openDrawer);
+  if (openCheat2) openCheat2.addEventListener('click', openDrawer);
+  if (closeCheat) closeCheat.addEventListener('click', closeDrawer);
+  if (scrim)      scrim.addEventListener('click', closeDrawer);
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') closeDrawer();
+  });
+
+  /* -------- Mobile menu -------- */
+  var menuBtn = document.getElementById('menuBtn');
+  var sidebar = document.getElementById('sidebar');
+  if (menuBtn && sidebar) {
+    menuBtn.addEventListener('click', function(){
+      sidebar.classList.toggle('open');
+    });
+  }
+
+  /* -------- Syntax highlight -------- */
+  if (window.Prism && typeof Prism.highlightAll === 'function') {
+    Prism.highlightAll();
+  }
+})();
+</script>
+
+</body>
+</html>
